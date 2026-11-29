@@ -161,6 +161,27 @@ function validateMapUrl(value) {
 
 function sendOtp(contact, code) {
   if (validEmail(contact)) {
+    if (process.env.RESEND_API_KEY || process.env.RESEND_FROM) {
+      if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) {
+        throw httpError(503, "Configure both RESEND_API_KEY and RESEND_FROM to send email verification codes.");
+      }
+      return fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM,
+          to: [contact],
+          subject: "Your Nearby sign-in code",
+          text: `Your Nearby verification code is ${code}. It expires in 10 minutes.`,
+          html: `<p>Your Nearby verification code is <strong>${code}</strong>.</p><p>It expires in 10 minutes.</p>`
+        })
+      }).then(response => {
+        if (!response.ok) throw new Error(`Resend returned HTTP ${response.status}.`);
+      });
+    }
     if (process.env.SMTP_HOST && process.env.SMTP_FROM) {
       const transport = nodemailer.createTransport({
         host: process.env.SMTP_HOST,

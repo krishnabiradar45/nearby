@@ -22,7 +22,7 @@ The database is created at `data/nearby.sqlite` by default. Keep the `data` dire
 - Shop owners register with an email, account password, Shop ID, and Shop Login Code. Account and login-code passwords are stored as bcrypt hashes.
 - An owner can register multiple Shop IDs under the same email/account. Each shop has its own Login Code.
 - Shop workers use the unique Worker ID and password created by the owner. Worker passwords are never returned by the API.
-- Customers sign in with a one-time code sent to their email or phone. Configure SMTP for email and/or Twilio for SMS using `.env.example`. Phone numbers should include their country code (for example `+919876543210`).
+- Customers sign in with a one-time code sent to their email or phone. Configure Resend (recommended) or SMTP for email and/or Twilio for SMS using `.env.example`. Resend requires a verified sender domain; keep its API key in Railway Variables, not in source control. Phone numbers should include their country code (for example `+919876543210`).
 - For local testing only, set `OTP_DEV_MODE=true` while `NODE_ENV=development`; the code is printed in the server console. Never enable this in a hosted production deployment.
 
 ## Hosting with SQLite
@@ -43,7 +43,7 @@ The included `Dockerfile` configures the Node.js runtime and start command. The 
 - `COOKIE_SECURE=true`
 - `TRUST_PROXY=true`
 
-Keep the service to one replica when using SQLite. To enable customer sign-in codes in production, also configure SMTP and/or Twilio as described in `.env.example`. Do not upload `.env`; configure secrets in Railway's service variables.
+Keep the service to one replica when using SQLite. To enable customer sign-in codes in production, configure Resend or SMTP for email and/or Twilio for SMS as described in `.env.example`. For Resend, add `RESEND_API_KEY` and `RESEND_FROM` to Railway's service variables after verifying your sender domain. Do not upload `.env` or paste secrets into chat.
 
 ## API overview
 

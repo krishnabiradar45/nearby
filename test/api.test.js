@@ -10,6 +10,10 @@ process.env.NODE_ENV = "test";
 process.env.DB_PATH = path.join(dataDir, "test.sqlite");
 process.env.JWT_SECRET = crypto.randomBytes(48).toString("hex");
 process.env.OTP_DEV_MODE = "true";
+for (const name of [
+  "RESEND_API_KEY", "RESEND_FROM", "SMTP_HOST", "SMTP_FROM", "SMTP_USER", "SMTP_PASSWORD",
+  "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM_NUMBER"
+]) process.env[name] = "";
 
 const app = require("../src/server");
 const db = require("../src/db");
@@ -33,6 +37,34 @@ async function request(pathname, { method = "GET", body, cookie } = {}) {
   const result = response.status === 204 ? null : await response.json();
   const setCookie = response.headers.get("set-cookie");
   return { response, result, cookie: setCookie ? setCookie.split(";")[0] : cookie };
+}
+
+async function withResendMock(status, run) {
+  const originalFetch = global.fetch;
+  const originalEnv = {
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_FROM: process.env.RESEND_FROM,
+    OTP_DEV_MODE: process.env.OTP_DEV_MODE
+  };
+  let capturedRequest;
+  process.env.RESEND_API_KEY = "re_test_resend_key";
+  process.env.RESEND_FROM = "Nearby <no-reply@example.com>";
+  process.env.OTP_DEV_MODE = "false";
+  global.fetch = async (input, init) => {
+    if (String(input) !== "https://api.resend.com/emails") return originalFetch(input, init);
+    capturedRequest = { url: String(input), init };
+    return new Response(JSON.stringify({ id: "test-email-id" }), { status });
+  };
+
+  try {
+    await run(() => capturedRequest);
+  } finally {
+    global.fetch = originalFetch;
+    for (const [key, value] of Object.entries(originalEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 }
 
 test("owner, worker, marketplace, sales, and customer OTP use persistent API data", async () => {
@@ -164,4 +196,42 @@ test("owner, worker, marketplace, sales, and customer OTP use persistent API dat
   assert.equal(logout.response.status, 204);
   const revokedSession = await request("/api/auth/me", { cookie: customerLogin.cookie });
   assert.equal(revokedSession.response.status, 401);
+});
+
+test("customer email OTP is sent through Resend over HTTPS", async () => {
+  await withResendMock(201, async getRequest => {
+    const sent = await request("/api/auth/customer/request-otp", {
+      method: "POST",
+      body: { contact: "resend-success@example.com" }
+    });
+    assert.equal(sent.response.status, 200);
+
+    const resendRequest = getRequest();
+    assert.equal(resendRequest.url, "https://api.resend.com/emails");
+    assert.equal(resendRequest.init.method, "POST");
+    assert.equal(new Headers(resendRequest.init.headers).get("authorization"), "Bearer re_test_resend_key");
+    const email = JSON.parse(resendRequest.init.body);
+    assert.equal(email.from, "Nearby <no-reply@example.com>");
+    assert.deepEqual(email.to, ["resend-success@example.com"]);
+    assert.match(email.text, /verification code is \d{6}/);
+  });
+});
+
+test("customer email OTP reports Resend delivery failures without exposing provider details", async () => {
+  await withResendMock(401, async () => {
+    const originalError = console.error;
+    const loggedErrors = [];
+    console.error = (...args) => loggedErrors.push(args.map(String).join(" "));
+    try {
+      const failed = await request("/api/auth/customer/request-otp", {
+        method: "POST",
+        body: { contact: "resend-failure@example.com" }
+      });
+      assert.equal(failed.response.status, 502);
+      assert.equal(failed.result.error, "An unexpected server error occurred.");
+    } finally {
+      console.error = originalError;
+    }
+    assert.ok(loggedErrors.some(message => message.includes("Resend returned HTTP 401.")));
+  });
 });
