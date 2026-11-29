@@ -235,3 +235,27 @@ test("customer email OTP reports Resend delivery failures without exposing provi
     assert.ok(loggedErrors.some(message => message.includes("Resend returned HTTP 401.")));
   });
 });
+
+test("customer email login is immediate and does not claim a persistent customer account", async () => {
+  db.prepare("INSERT INTO customers (id, contact) VALUES (?, ?)").run("CUSTOMER-EXISTING", "browse.only@example.com");
+  const login = await request("/api/auth/customer/email-login", {
+    method: "POST",
+    body: { email: "Browse.Only@example.com" }
+  });
+  assert.equal(login.response.status, 200);
+  assert.notEqual(login.result.user.id, "CUSTOMER-EXISTING");
+  assert.equal(login.result.user.contact, "browse.only@example.com");
+  assert.equal(login.result.user.emailVerified, false);
+  assert.ok(login.cookie);
+  assert.equal(db.prepare("SELECT id FROM customers WHERE contact = ?").get("browse.only@example.com").id, "CUSTOMER-EXISTING");
+
+  const session = await request("/api/auth/me", { cookie: login.cookie });
+  assert.equal(session.response.status, 200);
+  assert.equal(session.result.user.role, "customer");
+
+  const invalid = await request("/api/auth/customer/email-login", {
+    method: "POST",
+    body: { email: "not-an-email" }
+  });
+  assert.equal(invalid.response.status, 400);
+});

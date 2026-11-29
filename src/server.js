@@ -285,6 +285,14 @@ app.post("/api/auth/worker/login", authLimiter, apiRoute(async (req, res) => {
   res.json({ user: { workerId: worker.worker_id, name: worker.name, role: worker.role, shopId: worker.shop_id } });
 }));
 
+app.post("/api/auth/customer/email-login", authLimiter, apiRoute(async (req, res) => {
+  const email = text(req.body.email, "Email", 254).toLowerCase();
+  if (!validEmail(email)) throw httpError(400, "Enter a valid email address.");
+  const guestId = makeId("GUEST");
+  issueSession(res, { id: guestId, role: "customer" });
+  res.json({ user: { id: guestId, contact: email, emailVerified: false } });
+}));
+
 app.post("/api/auth/customer/request-otp", otpLimiter, apiRoute(async (req, res) => {
   const contact = normalizeContact(req.body.contact);
   const recent = db.prepare("SELECT COUNT(*) AS count FROM otp_codes WHERE contact = ? AND created_at >= datetime('now', '-15 minutes')").get(contact);

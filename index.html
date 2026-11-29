@@ -794,9 +794,9 @@
             <label for="customer-contact">Email ID or Phone Number</label>
             <input id="customer-contact" required autocomplete="username" value="${escapeHtml(customerContact)}" ${customerOtpSent ? "readonly" : ""} placeholder="you@gmail.com or +919876543210">
           </div>
-          ${customerOtpSent ? `<div class="field"><label for="customer-code">Verification code</label><input id="customer-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div><button class="button form-submit" type="submit">Verify &amp; Sign In</button><button class="button ghost form-submit" type="button" onclick="customerOtpSent=false; renderAuth()">Change contact</button>` : `<button class="button form-submit" type="submit">Send verification code</button>`}
+          ${customerOtpSent ? `<div class="field"><label for="customer-code">Verification code</label><input id="customer-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div><button class="button form-submit" type="submit">Verify &amp; Sign In</button><button class="button ghost form-submit" type="button" onclick="customerOtpSent=false; renderAuth()">Change contact</button>` : `<button class="button form-submit" type="submit">Continue</button>`}
           <p class="message" id="form-message"></p>
-          <p class="note">We will send a one-time verification code to your email or phone. Browse local shops and compare prices after verification.</p>
+          <p class="note">Email sign-in is immediate and does not verify ownership; use it for browsing only. Phone sign-in still requires a one-time verification code.</p>
           </form>
         `;
       }
@@ -894,10 +894,20 @@
       customerContact = document.getElementById("customer-contact").value.trim();
       try {
         if (!customerOtpSent) {
+          if (customerContact.includes("@")) {
+            const result = await api("/api/auth/customer/email-login", {
+              method: "POST",
+              body: { email: customerContact }
+            });
+            setCurrent({ role: "customer", contact: result.user.contact, name: result.user.contact, emailVerified: result.user.emailVerified });
+            renderMarketplace();
+            toast("Signed in. Email ownership is not verified.");
+            return;
+          }
           await api("/api/auth/customer/request-otp", { method: "POST", body: { contact: customerContact } });
           customerOtpSent = true;
           renderAuth();
-          toast("Verification code sent. Check your email or phone.");
+          toast("Verification code sent. Check your phone.");
           return;
         }
         const result = await api("/api/auth/customer/verify-otp", {
