@@ -1,0 +1,1815 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Nearby — Local Shops, Workers &amp; Customers</title>
+  <style>
+    :root {
+      --ink: #1d2b24;
+      --muted: #66736b;
+      --green: #237a52;
+      --green-dark: #185c3c;
+      --mint: #e8f4eb;
+      --paper: #f5f7f2;
+      --white: #ffffff;
+      --line: #e4e9e2;
+      --orange: #d97c2b;
+      --orange-bg: #fff3e4;
+      --danger: #b9382c;
+      --danger-bg: #fdeceb;
+      --shadow: 0 16px 42px rgba(27, 47, 35, .08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); min-height: 100vh; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(5vw, 22px);
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--ink);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -.6px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--green);
+      font-size: 18px;
+    }
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .subtle { color: var(--muted); font-size: 13px; }
+
+    .button {
+      border: 0;
+      padding: 11px 17px;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      transition: .18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button.secondary { color: var(--green-dark); background: var(--mint); }
+    .button.secondary:hover { background: #d6ecdc; }
+    .button.ghost { background: white; color: var(--ink); border: 1px solid var(--line); }
+    .button.ghost:hover { background: #f3f6f2; }
+    .button.danger { background: var(--danger-bg); color: var(--danger); }
+    .button.danger:hover { background: #fadbd8; }
+    .button.small { padding: 8px 12px; font-size: 12px; border-radius: 9px; }
+    .button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+
+    main { min-height: calc(100vh - 128px); }
+
+    /* Welcome */
+    .welcome { max-width: 1180px; margin: auto; padding: 54px 24px 64px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 44px; align-items: center; margin-bottom: 46px; }
+    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: 1.6px; font-weight: 800; font-size: 11px; }
+    h1 { font-size: clamp(38px, 5.2vw, 62px); line-height: 1.05; letter-spacing: -2.4px; margin: 14px 0 16px; max-width: 640px; }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy { color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 540px; margin: 0 0 20px; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-pill {
+      background: white;
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .hero-art {
+      min-height: 285px;
+      border-radius: 28px;
+      background: linear-gradient(155deg, #e7f3e5, #d6ebd8);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d7e7d8;
+    }
+    .sun { width: 160px; height: 160px; background: #f2bf75; border-radius: 50%; position: absolute; top: 28px; right: 54px; opacity: .85; }
+    .hill { position: absolute; bottom: -90px; border-radius: 50% 50% 0 0; width: 120%; height: 190px; background: #a7c69e; transform: rotate(-8deg); }
+    .hill.two { bottom: -124px; left: 80px; background: #78a982; transform: rotate(9deg); }
+    .market-bag { z-index: 1; position: relative; width: 112px; height: 120px; background: #fffaf0; border-radius: 22px 22px 30px 30px; display: grid; place-items: center; font-size: 52px; box-shadow: var(--shadow); transform: rotate(-6deg); }
+    .float-tag { position: absolute; z-index: 2; background: white; padding: 10px 14px; border-radius: 13px; box-shadow: var(--shadow); font-size: 12px; font-weight: 700; }
+    .float-tag.one { top: 44px; left: 22px; }
+    .float-tag.two { bottom: 32px; right: 22px; }
+
+    .role-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+    h2 { font-size: 23px; margin: 0; letter-spacing: -.5px; }
+    .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .role-card {
+      background: white;
+      border: 1px solid var(--line);
+      padding: 24px;
+      border-radius: 20px;
+      text-align: left;
+      min-height: 205px;
+      box-shadow: 0 6px 20px rgba(27, 47, 35, .03);
+      transition: .2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .role-card:hover { border-color: #9ec8a9; transform: translateY(-3px); box-shadow: var(--shadow); }
+    .role-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--mint); font-size: 22px; margin-bottom: 14px; }
+    .role-card strong { display: block; font-size: 18px; margin-bottom: 8px; }
+    .role-card span { color: var(--muted); font-size: 13px; line-height: 1.55; display: block; }
+    .role-cta { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--green); font-weight: 700; font-size: 13px; }
+
+    /* Shared page & auth */
+    .page { max-width: 1180px; margin: auto; padding: 34px 24px 70px; }
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+    .page-head h1 { font-size: 32px; letter-spacing: -1.2px; margin: 4px 0 6px; }
+    .page-head p { margin: 0; color: var(--muted); font-size: 14px; }
+    .back { border: 0; padding: 8px 0; background: none; color: var(--green); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+
+    .auth-wrap {
+      max-width: 1020px;
+      margin: 14px auto 40px;
+      display: grid;
+      grid-template-columns: .86fr 1.14fr;
+      overflow: hidden;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      box-shadow: var(--shadow);
+    }
+    .auth-side {
+      padding: 36px;
+      background: #e9f3e8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 460px;
+    }
+    .auth-side h2 { font-size: 28px; line-height: 1.18; margin: 10px 0; }
+    .auth-side p { color: #54645a; font-size: 14px; line-height: 1.6; }
+    .auth-emoji { font-size: 72px; text-align: center; padding: 16px; }
+    .auth-form { padding: 36px; }
+    .tabs { display: flex; background: #f2f4f1; padding: 4px; border-radius: 12px; margin-bottom: 22px; gap: 4px; }
+    .tab { flex: 1; border: 0; padding: 10px 12px; background: transparent; border-radius: 9px; color: var(--muted); font-size: 13px; font-weight: 700; transition: .15s; }
+    .tab.active { color: var(--ink); background: white; box-shadow: 0 2px 6px rgba(29, 43, 36, .08); }
+
+    .field { margin-bottom: 13px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+    input, select {
+      width: 100%;
+      background: white;
+      border: 1px solid #d9e0d8;
+      padding: 11px 13px;
+      border-radius: 10px;
+      outline: none;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    input:focus, select:focus { border-color: #63a77c; box-shadow: 0 0 0 3px rgba(35, 122, 82, .12); }
+    .input-with-btn { display: flex; gap: 8px; }
+    .input-with-btn input { flex: 1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .form-submit { width: 100%; margin-top: 6px; }
+    .message { min-height: 18px; color: var(--danger); font-size: 12px; font-weight: 600; margin: 9px 0 0; }
+    .note { font-size: 12px; line-height: 1.55; color: var(--muted); margin-top: 12px; }
+    .demo-note {
+      border: 1px solid #eedec6;
+      background: #fff9ef;
+      color: #6d502e;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .demo-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    /* Dashboard & Owner Item-Brand Column */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat { border: 1px solid var(--line); background: white; border-radius: 14px; padding: 16px; }
+    .stat strong { display: block; font-size: 24px; letter-spacing: -.8px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .owner-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .pill-tab {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pill-tab.active { background: var(--green); color: white; border-color: var(--green); }
+
+    .panel { background: white; border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+    .panel h2 { font-size: 18px; margin: 0 0 14px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .panel-head h2 { margin: 0; }
+
+    .catalog-split {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .main-items-col {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .main-items-col h3 { font-size: 14px; margin: 4px 6px 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+    .item-col-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      border: 1px solid transparent;
+      background: #f8faf7;
+      padding: 12px 13px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      transition: .15s;
+    }
+    .item-col-btn:hover { background: #eef5ee; border-color: #c8dfc9; }
+    .item-col-btn.active { background: var(--mint); border-color: var(--green); color: var(--green-dark); }
+    .item-col-btn strong { display: block; font-size: 14px; }
+    .item-col-btn small { font-size: 11px; color: var(--muted); }
+    .item-col-btn.active small { color: var(--green-dark); }
+
+    .brand-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .brand-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfdfb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-card h4 { margin: 0 0 4px; font-size: 15px; }
+    .brand-actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
+
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 13px; }
+    th { text-align: left; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--line); padding: 10px 8px; font-size: 12px; }
+    td { padding: 11px 8px; border-bottom: 1px solid #f0f2ee; vertical-align: middle; }
+
+    .badge { background: #e7f4e9; color: var(--green-dark); border-radius: 20px; padding: 5px 10px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .offer { color: var(--orange); background: var(--orange-bg); border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .worker-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid #f0f2ee; padding: 12px 0; font-size: 13px; }
+    .worker-row:last-child { border-bottom: 0; }
+    .credential { margin-top: 6px; background: #f3f6f1; padding: 8px 10px; border-radius: 8px; color: #36473b; font-family: ui-monospace, monospace; font-size: 12px; }
+
+    /* Marketplace & Customer */
+    .toolbar { display: flex; gap: 11px; align-items: center; margin: 18px 0; flex-wrap: wrap; }
+    .search { flex: 1; min-width: 240px; position: relative; }
+    .search input { padding-left: 40px; height: 46px; }
+    .search-icon { position: absolute; left: 14px; top: 12px; color: var(--muted); font-size: 16px; }
+    .filter-select { width: auto; min-width: 170px; height: 46px; }
+    .category-row { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0 22px; padding-bottom: 4px; }
+    .chip { border: 1px solid var(--line); background: white; color: #546159; border-radius: 20px; padding: 8px 14px; white-space: nowrap; font-size: 12px; font-weight: 600; }
+    .chip.active { background: var(--green); color: white; border-color: var(--green); }
+
+    .section-title { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 14px; gap: 10px; flex-wrap: wrap; }
+    .section-title h2 { font-size: 19px; margin: 0; }
+    .section-title span { font-size: 12px; color: var(--muted); }
+
+    .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .shop-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      transition: .18s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .shop-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); border-color: #c2dac6; }
+    .shop-top { display: flex; gap: 12px; align-items: center; }
+    .shop-avatar { width: 50px; height: 50px; display: grid; place-items: center; font-size: 24px; border-radius: 15px; background: #f0f4ea; flex: 0 0 auto; }
+    .shop-card h3 { margin: 0 0 4px; font-size: 16px; }
+    .shop-category { font-size: 11px; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .shop-meta { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 12px 0; }
+    .match-preview { background: #f6f9f5; border: 1px solid #e6eee4; border-radius: 10px; padding: 9px 10px; margin-bottom: 12px; font-size: 12px; }
+    .match-line { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+    .shop-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f0f2ee; padding-top: 12px; gap: 8px; }
+    .count { color: var(--muted); font-size: 12px; }
+    .empty { grid-column: 1 / -1; background: white; border: 1px dashed #cbd6cc; color: var(--muted); text-align: center; padding: 34px; border-radius: 16px; }
+
+    .detail-top { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; background: white; border: 1px solid var(--line); border-radius: 18px; padding: 20px; flex-wrap: wrap; }
+    .detail-top .shop-avatar { width: 62px; height: 62px; font-size: 30px; }
+    .detail-top h2 { font-size: 22px; margin: 0 0 4px; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .product-card {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-icon { height: 60px; display: grid; place-items: center; font-size: 30px; border-radius: 11px; background: #f6f8f2; margin-bottom: 11px; }
+    .product-card h3 { font-size: 15px; margin: 0 0 4px; }
+    .product-card .category { font-size: 11px; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+    .price-row { display: flex; align-items: baseline; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+    .price { font-weight: 800; font-size: 18px; }
+    .old-price { font-size: 12px; color: #959f98; text-decoration: line-through; }
+    .discount-label { display: inline-block; margin-top: 7px; color: #b5651d; background: var(--orange-bg); border-radius: 7px; padding: 4px 8px; font-size: 11px; font-weight: 700; }
+    .worker-limit-box { margin-top: 9px; background: #eff7f1; border: 1px solid #d5e9da; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: var(--green-dark); }
+
+    .worker-sale { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 11px; }
+    .worker-sale .field { margin: 0; flex: 1; min-width: 85px; }
+    .worker-sale input { padding: 8px 9px; font-size: 13px; }
+    .live-calc { width: 100%; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 380px;
+      background: #1d2b24;
+      color: white;
+      padding: 13px 17px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 40;
+      font-size: 13px;
+      animation: appear .2s ease-out;
+    }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    footer { border-top: 1px solid var(--line); padding: 18px 24px; text-align: center; color: var(--muted); font-size: 12px; background: white; }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; gap: 24px; }
+      .role-grid, .shop-grid { grid-template-columns: repeat(2, 1fr); }
+      .auth-wrap { grid-template-columns: 1fr; max-width: 560px; }
+      .auth-side { min-height: 0; padding: 24px; }
+      .auth-emoji { display: none; }
+      .catalog-split { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 580px) {
+      .topbar { height: 64px; padding: 0 16px; }
+      .top-right .subtle { display: none; }
+      .welcome { padding: 34px 16px; }
+      .role-grid, .shop-grid, .dashboard-grid { grid-template-columns: 1fr; }
+      .page { padding: 24px 16px 50px; }
+      .auth-form, .auth-side { padding: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-select { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" onclick="goHome()" aria-label="Nearby home">
+      <span class="brand-mark">N</span> nearby
+    </button>
+    <div class="top-right">
+      <span class="subtle" id="session-label"></span>
+      <button class="button ghost small" id="signout" style="display:none" onclick="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>Nearby Multi-Shop Platform — Shop owners, workers, and customers connected through a SQLite-backed API.</footer>
+
+  <script>
+    const SHOP_TYPES = ["Kirana Shop", "Grocery", "Hardware", "Hotel / Restaurant", "Pharmacy", "Bakery & Dairy", "Electronics", "Fashion", "Other"];
+    const state = { shops: [], workers: [], sales: [], currentShop: null };
+
+    let activeRole = "";
+    let authMode = "login";
+    let customerOtpSent = false;
+    let customerContact = "";
+    let ownerTab = "products";
+    let selectedOwnerCategory = "";
+    let editingProductId = "";
+    let oneTimeWorkerCredential = null;
+
+    let selectedCategory = "All";
+    let shopTypeFilter = "All";
+    let searchText = "";
+    let currentShopId = "";
+
+    async function api(url, options = {}) {
+      const request = { method: options.method || "GET", credentials: "same-origin", headers: {} };
+      if (options.body !== undefined) {
+        request.headers["Content-Type"] = "application/json";
+        request.body = JSON.stringify(options.body);
+      }
+      let response;
+      try {
+        response = await fetch(url, request);
+      } catch {
+        throw new Error("Cannot reach the Nearby server. Make sure it is running and try again.");
+      }
+      if (response.status === 204) return null;
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function safeUrl(url) {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return "";
+      try {
+        const parsed = new URL(trimmed);
+        return (parsed.protocol === "http:" || parsed.protocol === "https:") ? parsed.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function money(value) {
+      return "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function makeId(prefix) {
+      const bytes = new Uint8Array(4);
+      crypto.getRandomValues(bytes);
+      return prefix + "-" + [...bytes].map(value => value.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function shopIcon(category) {
+      const icons = {
+        "Kirana Shop": "🧺",
+        "Grocery": "🥬",
+        "Hardware": "🧰",
+        "Hotel / Restaurant": "🍲",
+        "Pharmacy": "💊",
+        "Bakery & Dairy": "🥐",
+        "Electronics": "🔌",
+        "Fashion": "🧵",
+        "Other": "🏬"
+      };
+      return icons[category] || "🏬";
+    }
+
+    function itemIcon(category) {
+      const key = String(category || "").toLowerCase();
+      if (key.includes("rice")) return "🍚";
+      if (key.includes("oil")) return "🫒";
+      if (key.includes("pulse") || key.includes("dal")) return "🫘";
+      if (key.includes("flour") || key.includes("atta")) return "🌾";
+      if (key.includes("tool") || key.includes("hardware")) return "🔧";
+      if (key.includes("paint")) return "🎨";
+      if (key.includes("electr")) return "💡";
+      if (key.includes("drink") || key.includes("coffee") || key.includes("tea")) return "☕";
+      if (key.includes("snack") || key.includes("dosa")) return "🥪";
+      if (key.includes("meal") || key.includes("biryani")) return "🍱";
+      return "🛍️";
+    }
+
+    function getCurrent() {
+      try { return JSON.parse(sessionStorage.getItem("nearby-session-v3") || "null"); }
+      catch { return null; }
+    }
+
+    function setCurrent(session) {
+      sessionStorage.setItem("nearby-session-v3", JSON.stringify(session));
+      updateHeader();
+    }
+
+    function updateHeader() {
+      const session = getCurrent();
+      const label = document.getElementById("session-label");
+      const btn = document.getElementById("signout");
+      if (!session) {
+        label.textContent = `${state.shops.length} active shops`;
+        btn.style.display = "none";
+      } else if (session.role === "owner") {
+        const shop = state.currentShop && state.currentShop.id === session.shopId ? state.currentShop : state.shops.find(s => s.id === session.shopId);
+        label.textContent = `Owner · ${session.name}${shop ? " (" + shop.id + ")" : ""}`;
+        btn.style.display = "inline-flex";
+      } else if (session.role === "worker") {
+        label.textContent = `Worker · ${session.workerName} (${session.workerId})`;
+        btn.style.display = "inline-flex";
+      } else {
+        label.textContent = `Customer · ${session.name}`;
+        btn.style.display = "inline-flex";
+      }
+    }
+
+    function toast(message) {
+      const old = document.querySelector(".toast");
+      if (old) old.remove();
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = message;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function goHome() {
+      activeRole = "";
+      currentShopId = "";
+      renderWelcome();
+    }
+
+    async function signOut() {
+      try { await api("/api/auth/logout", { method: "POST" }); }
+      catch (error) { console.error("Could not clear server session:", error); }
+      sessionStorage.removeItem("nearby-session-v3");
+      activeRole = "";
+      currentShopId = "";
+      selectedOwnerCategory = "";
+      editingProductId = "";
+      updateHeader();
+      renderWelcome();
+    }
+
+    async function renderWelcome() {
+      try {
+        const result = await api("/api/shops");
+        state.shops = result.shops;
+      } catch (error) {
+        state.shops = [];
+        console.error("Could not load shops:", error);
+      }
+      updateHeader();
+      const session = getCurrent();
+      if (session) {
+        if (session.role === "owner") return renderOwner();
+        if (session.role === "worker") return renderWorker();
+        if (session.role === "customer") return renderMarketplace();
+      }
+      document.getElementById("app").innerHTML = `
+        <section class="welcome">
+          <div class="hero">
+            <div>
+              <div class="eyebrow">Welcome to Nearby Multi-Shop Portal</div>
+              <h1>Every local shop, <em>one</em> smart place.</h1>
+              <p class="hero-copy">Welcome! Whether you run a Kirana store, Grocery, Hardware shop, or Hotel — manage your shop, empower your workers, and help customers find your products and prices nearby.</p>
+              <div class="hero-pills">
+                <span class="hero-pill">🏪 ${state.shops.length} Shops Live</span>
+                <span class="hero-pill">🧺 Kirana &amp; Groceries</span>
+                <span class="hero-pill">🧰 Hardware</span>
+                <span class="hero-pill">🍲 Hotels &amp; Restaurants</span>
+              </div>
+            </div>
+            <div class="hero-art" aria-label="Illustration of local shops">
+              <div class="sun"></div>
+              <div class="float-tag one">Compare local prices 🌿</div>
+              <div class="market-bag">🛍️</div>
+              <div class="float-tag two">Multiple shops welcome</div>
+              <div class="hill"></div>
+              <div class="hill two"></div>
+            </div>
+          </div>
+
+          <div class="role-heading">
+            <div>
+              <div class="eyebrow">Welcome · Choose your login</div>
+              <h2 style="margin-top:6px">Select how you want to continue</h2>
+            </div>
+            <span class="subtle">Three dedicated portals for owners, workers &amp; customers</span>
+          </div>
+
+          <div class="role-grid">
+            <button class="role-card" onclick="openAuth('owner')">
+              <div>
+                <div class="role-icon">🏪</div>
+                <strong>Shop Owner Login</strong>
+                <span>Create your account with Gmail, set a separate Shop ID &amp; Login Code, add Google Maps location, products, brands &amp; workers.</span>
+              </div>
+              <div class="role-cta"><span>Login or Create Shop</span><span>↗</span></div>
+            </button>
+
+            <button class="role-card" onclick="openAuth('worker')">
+              <div>
+                <div class="role-icon">🧑‍💼</div>
+                <strong>Workers Login</strong>
+                <span>Log in with the unique Worker ID &amp; password from your shop owner to view selling prices, offers &amp; allowed discount limits.</span>
+              </div>
+              <div class="role-cta"><span>Sign in as Worker</span><span>↗</span></div>
+            </button>
+
+            <button class="role-card" onclick="openAuth('customer')">
+              <div>
+                <div class="role-icon">🛒</div>
+                <strong>Customer Login</strong>
+                <span>Sign in with your Email ID or Phone Number to browse Hotels, Hardware, Groceries &amp; Kirana shops and search items with prices.</span>
+              </div>
+              <div class="role-cta"><span>Explore Shops</span><span>↗</span></div>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function openAuth(role) {
+      activeRole = role;
+      authMode = "login";
+      customerOtpSent = false;
+      customerContact = "";
+      renderAuth();
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      renderAuth();
+    }
+
+    function showFormError(text) {
+      const el = document.getElementById("form-message");
+      if (el) el.textContent = text;
+    }
+
+    function suggestShopId() {
+      const nameInput = document.getElementById("shop-name");
+      const base = (nameInput && nameInput.value.trim() ? nameInput.value.trim() : "SHOP")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 10) || "SHOP";
+      const code = Math.floor(100 + Math.random() * 900);
+      document.getElementById("custom-shop-id").value = `${base}-${code}`;
+    }
+
+    function renderAuth() {
+      updateHeader();
+      const roleInfo = {
+        owner: ["Shop Owner Portal", "Create your account with Gmail and set a unique Shop ID & Login Code for your shop.", "🏪"],
+        worker: ["Workers Login", "Sign in with the unique Worker ID and Password created by your shop owner.", "🧑‍💼"],
+        customer: ["Customer Login", "Sign in with your Email ID or Phone Number to search items across local shops.", "🛍️"]
+      }[activeRole];
+
+      let form = "";
+      if (activeRole === "owner") {
+        form = `
+          <div class="tabs">
+            <button class="tab ${authMode === "login" ? "active" : ""}" onclick="setAuthMode('login')">Shop Owner Login</button>
+            <button class="tab ${authMode === "register" ? "active" : ""}" onclick="setAuthMode('register')">Create Shop Account</button>
+          </div>
+          ${authMode === "login" ? `
+            <form onsubmit="submitOwner(event)">
+              <div class="field">
+                <label for="owner-email">Owner Gmail / Email</label>
+                <input id="owner-email" type="email" required autocomplete="email" placeholder="yourname@gmail.com">
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="owner-shop-id">Shop ID</label>
+                  <input id="owner-shop-id" required placeholder="e.g. KIRANA-101">
+                </div>
+                <div class="field">
+                  <label for="owner-login-code">Shop Login Code</label>
+                  <input id="owner-login-code" type="password" required placeholder="Your shop login code">
+                </div>
+              </div>
+              <button class="button form-submit" type="submit">Log in to Shop Dashboard</button>
+              <p class="message" id="form-message"></p>
+              <p class="note">One Gmail can manage multiple shops. Each shop uses its own Shop ID and Login Code.</p>
+            </form>
+          ` : `
+            <form onsubmit="submitOwner(event)">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="owner-name">Owner Name</label>
+                  <input id="owner-name" required placeholder="Full name">
+                </div>
+                <div class="field">
+                  <label for="owner-email">Gmail / Email</label>
+                  <input id="owner-email" type="email" required placeholder="yourname@gmail.com">
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="owner-password">Account Password</label>
+                  <input id="owner-password" type="password" required minlength="8" placeholder="At least 8 characters">
+                </div>
+                <div class="field">
+                  <label for="shop-login-code">Create Shop Login Code</label>
+                  <input id="shop-login-code" required minlength="4" placeholder="e.g. 4829 or secret code">
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="shop-name">Shop Name</label>
+                  <input id="shop-name" required placeholder="e.g. Laxmi Kirana Store">
+                </div>
+                <div class="field">
+                  <label for="custom-shop-id">Create Separate Shop ID</label>
+                  <div class="input-with-btn">
+                    <input id="custom-shop-id" required placeholder="e.g. LAXMI-01">
+                    <button type="button" class="button secondary small" onclick="suggestShopId()">Auto</button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="shop-category">Shop Type</label>
+                  <select id="shop-category" required>
+                    <option value="">Choose shop type</option>
+                    ${SHOP_TYPES.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="shop-phone">Shop Phone (optional)</label>
+                  <input id="shop-phone" type="tel" placeholder="Contact number">
+                </div>
+              </div>
+              <div class="field">
+                <label for="shop-address">Shop Full Address</label>
+                <input id="shop-address" required placeholder="Shop no, street, area, city">
+              </div>
+              <div class="field">
+                <label for="shop-map">Google Maps Location URL</label>
+                <input id="shop-map" type="url" placeholder="https://maps.google.com/?q=...">
+              </div>
+              <button class="button form-submit" type="submit">Create Account &amp; Register Shop</button>
+              <p class="message" id="form-message"></p>
+            </form>
+          `}
+        `;
+      } else if (activeRole === "worker") {
+        form = `
+          <form onsubmit="submitWorker(event)">
+            <div class="field">
+              <label for="worker-id">Unique Worker ID</label>
+              <input id="worker-id" required autocomplete="username" placeholder="e.g. WK-KIRANA1">
+            </div>
+            <div class="field">
+              <label for="worker-password">Worker Password</label>
+              <input id="worker-password" type="password" required autocomplete="current-password" placeholder="Password given by shop owner">
+            </div>
+            <button class="button form-submit" type="submit">Log in as Worker</button>
+            <p class="message" id="form-message"></p>
+            <p class="note">Ask your shop owner to create your Worker ID and password from their Shop Owner dashboard.</p>
+          </form>
+        `;
+      } else {
+        form = `
+          <form onsubmit="submitCustomer(event)">
+          <div class="field">
+            <label for="customer-contact">Email ID or Phone Number</label>
+            <input id="customer-contact" required autocomplete="username" value="${escapeHtml(customerContact)}" ${customerOtpSent ? "readonly" : ""} placeholder="you@gmail.com or +919876543210">
+          </div>
+          ${customerOtpSent ? `<div class="field"><label for="customer-code">Verification code</label><input id="customer-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div><button class="button form-submit" type="submit">Verify &amp; Sign In</button><button class="button ghost form-submit" type="button" onclick="customerOtpSent=false; renderAuth()">Change contact</button>` : `<button class="button form-submit" type="submit">Send verification code</button>`}
+          <p class="message" id="form-message"></p>
+          <p class="note">We will send a one-time verification code to your email or phone. Browse local shops and compare prices after verification.</p>
+          </form>
+        `;
+      }
+
+      document.getElementById("app").innerHTML = `
+        <section class="page">
+          <button class="back" onclick="goHome()">← Back to Welcome</button>
+          <div class="auth-wrap">
+            <aside class="auth-side">
+              <div>
+                <div class="eyebrow">Nearby Multi-Shop Platform</div>
+                <h2>${roleInfo[0]}</h2>
+                <p>${roleInfo[1]}</p>
+              </div>
+              <div class="auth-emoji">${roleInfo[2]}</div>
+              <p class="note">Multiple independent shops can register and run their own storefront, inventory, and team here.</p>
+            </aside>
+            <div class="auth-form">
+              <h2 style="margin-bottom:18px">${activeRole === "owner" ? (authMode === "login" ? "Sign in to your shop" : "Create owner & shop") : roleInfo[0]}</h2>
+              ${form}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    async function submitOwner(event) {
+      event.preventDefault();
+      const email = document.getElementById("owner-email").value.trim().toLowerCase();
+      try {
+        let result;
+        if (authMode === "register") {
+          result = await api("/api/auth/owner/register", {
+            method: "POST",
+            body: {
+              name: document.getElementById("owner-name").value.trim(),
+              email,
+              password: document.getElementById("owner-password").value,
+              shop: {
+                id: document.getElementById("custom-shop-id").value.trim().toUpperCase().replace(/\s+/g, "-"),
+                loginCode: document.getElementById("shop-login-code").value,
+                name: document.getElementById("shop-name").value.trim(),
+                category: document.getElementById("shop-category").value,
+                phone: document.getElementById("shop-phone").value.trim(),
+                address: document.getElementById("shop-address").value.trim(),
+                mapUrl: document.getElementById("shop-map").value.trim()
+              }
+            }
+          });
+        } else {
+          result = await api("/api/auth/owner/login", {
+            method: "POST",
+            body: {
+              email,
+              shopId: document.getElementById("owner-shop-id").value.trim(),
+              loginCode: document.getElementById("owner-login-code").value
+            }
+          });
+        }
+        ownerTab = "products";
+        selectedOwnerCategory = "";
+        setCurrent({ role: "owner", userId: result.user.id, shopId: result.user.shopId, name: result.user.name, email: result.user.email });
+        renderOwner();
+      } catch (error) {
+        showFormError(error.message);
+      }
+    }
+
+    async function submitWorker(event) {
+      event.preventDefault();
+      try {
+        const result = await api("/api/auth/worker/login", {
+          method: "POST",
+          body: {
+            workerId: document.getElementById("worker-id").value.trim(),
+            password: document.getElementById("worker-password").value
+          }
+        });
+        setCurrent({
+          role: "worker",
+          workerId: result.user.workerId,
+          workerName: result.user.name,
+          workerRole: result.user.role,
+          shopId: result.user.shopId,
+          name: result.user.name
+        });
+        renderWorker();
+      } catch (error) {
+        showFormError(error.message);
+      }
+    }
+
+    async function submitCustomer(event) {
+      event.preventDefault();
+      customerContact = document.getElementById("customer-contact").value.trim();
+      try {
+        if (!customerOtpSent) {
+          await api("/api/auth/customer/request-otp", { method: "POST", body: { contact: customerContact } });
+          customerOtpSent = true;
+          renderAuth();
+          toast("Verification code sent. Check your email or phone.");
+          return;
+        }
+        const result = await api("/api/auth/customer/verify-otp", {
+          method: "POST",
+          body: { contact: customerContact, code: document.getElementById("customer-code").value.trim() }
+        });
+        customerOtpSent = false;
+        setCurrent({ role: "customer", contact: result.user.contact, name: result.user.contact });
+        renderMarketplace();
+      } catch (error) {
+        showFormError(error.message);
+      }
+    }
+
+    function currentOwnedShop() {
+      return state.currentShop;
+    }
+
+    /* ---------------- SHOP OWNER DASHBOARD ---------------- */
+    function setOwnerTab(tab) {
+      ownerTab = tab;
+      editingProductId = "";
+      renderOwner();
+    }
+
+    function selectOwnerCategory(cat) {
+      selectedOwnerCategory = cat;
+      editingProductId = "";
+      renderOwner();
+    }
+
+    async function renderOwner() {
+      updateHeader();
+      const session = getCurrent();
+      if (!session || session.role !== "owner") return goHome();
+      let dashboard;
+      try {
+        dashboard = await api("/api/owner/dashboard");
+      } catch (error) {
+        if (error.message.includes("session") || error.message.includes("sign in")) {
+          sessionStorage.removeItem("nearby-session-v3");
+          return goHome();
+        }
+        toast(error.message);
+        return;
+      }
+      const shop = dashboard.shop;
+      state.currentShop = shop;
+      state.workers = dashboard.workers;
+      state.sales = dashboard.sales;
+      const workers = state.workers;
+      const sales = state.sales;
+      const products = shop.products || [];
+      const categories = [...new Set(products.map(p => p.category.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      if (!selectedOwnerCategory || !categories.includes(selectedOwnerCategory)) {
+        selectedOwnerCategory = categories[0] || "";
+      }
+
+      const mapHref = safeUrl(shop.mapUrl);
+
+      document.getElementById("app").innerHTML = `
+        <section class="page">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Shop Owner Dashboard</div>
+              <h1>${escapeHtml(shop.name)}</h1>
+              <p>${shopIcon(shop.category)} ${escapeHtml(shop.category)} · 📍 ${escapeHtml(shop.address)}${shop.phone ? " · 📞 " + escapeHtml(shop.phone) : ""}</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span class="badge">Shop ID: ${escapeHtml(shop.id)}</span>
+              ${mapHref ? `<a class="button secondary small" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>` : ""}
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><strong>${categories.length}</strong><span>Main Item Categories</span></div>
+            <div class="stat"><strong>${products.length}</strong><span>Total Products / Brands</span></div>
+            <div class="stat"><strong>${workers.length}</strong><span>Shop Workers</span></div>
+            <div class="stat"><strong>${sales.length}</strong><span>Worker Sales Logged</span></div>
+          </div>
+
+          <div class="owner-nav">
+            <button class="pill-tab ${ownerTab === "products" ? "active" : ""}" onclick="setOwnerTab('products')">📦 Items &amp; Brands (${products.length})</button>
+            <button class="pill-tab ${ownerTab === "workers" ? "active" : ""}" onclick="setOwnerTab('workers')">🧑‍💼 Workers (${workers.length})</button>
+            <button class="pill-tab ${ownerTab === "sales" ? "active" : ""}" onclick="setOwnerTab('sales')">🧾 Worker Sales (${sales.length})</button>
+            <button class="pill-tab ${ownerTab === "settings" ? "active" : ""}" onclick="setOwnerTab('settings')">🏪 Shop Details &amp; Map</button>
+          </div>
+
+          ${ownerTab === "products" ? renderOwnerProductsTab(products, categories) : ""}
+          ${ownerTab === "workers" ? renderOwnerWorkersTab(workers) : ""}
+          ${ownerTab === "sales" ? renderOwnerSalesTab(sales) : ""}
+          ${ownerTab === "settings" ? renderOwnerSettingsTab(shop) : ""}
+        </section>
+      `;
+    }
+
+    function renderOwnerProductsTab(products, categories) {
+      const activeCat = selectedOwnerCategory;
+      const catProducts = activeCat ? products.filter(p => p.category.trim() === activeCat) : [];
+
+      return `
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Add New Item or Brand</h2>
+            <span class="subtle">Use an existing main item (like "Rice") to add another brand under it, or type a new main item</span>
+          </div>
+          <form onsubmit="addProduct(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label for="product-category">Main Item Column (e.g. Rice, Cooking oil, Tools)</label>
+                <input id="product-category" list="existing-main-items" required value="${escapeHtml(activeCat)}" placeholder="e.g. Rice">
+                <datalist id="existing-main-items">
+                  ${categories.map(c => `<option value="${escapeHtml(c)}">`).join("")}
+                </datalist>
+              </div>
+              <div class="field">
+                <label for="product-name">Brand / Product Name</label>
+                <input id="product-name" required placeholder="e.g. India Gate Basmati (1 kg)">
+              </div>
+            </div>
+            <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="field">
+                <label for="product-price">Selling Price (₹)</label>
+                <input id="product-price" type="number" min="0.01" step="0.01" required placeholder="e.g. 118">
+              </div>
+              <div class="field">
+                <label for="product-offer">Shop Offer (%)</label>
+                <input id="product-offer" type="number" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="product-max-discount">Max Worker Discount (%)</label>
+                <input id="product-max-discount" type="number" min="0" max="100" step="1" value="5">
+              </div>
+            </div>
+            <button class="button" type="submit">＋ Add Product / Brand</button>
+          </form>
+        </div>
+
+        ${!categories.length ? `
+          <div class="panel">
+            <div class="empty">No items added yet. Add your first item above (for example, Main Item: <strong>Rice</strong>, Brand: <strong>Sona Masoori</strong>).</div>
+          </div>
+        ` : `
+          <div class="catalog-split">
+            <aside class="main-items-col">
+              <h3>Main Items (${categories.length})</h3>
+              <p class="subtle" style="margin:0 6px 12px; font-size:12px;">Click an item like <strong>Rice</strong> to view or add its brands.</p>
+              ${categories.map(cat => {
+                const list = products.filter(p => p.category.trim() === cat);
+                const prices = list.map(p => p.price);
+                const minP = Math.min(...prices);
+                const maxP = Math.max(...prices);
+                return `
+                  <button class="item-col-btn ${cat === activeCat ? "active" : ""}" onclick="selectOwnerCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">
+                    <div>
+                      <strong>${itemIcon(cat)} ${escapeHtml(cat)}</strong>
+                      <small>${list.length} brand${list.length === 1 ? "" : "s"} · ${minP === maxP ? money(minP) : money(minP) + " – " + money(maxP)}</small>
+                    </div>
+                    <span>›</span>
+                  </button>
+                `;
+              }).join("")}
+            </aside>
+
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head">
+                <div>
+                  <h2>${itemIcon(activeCat)} ${escapeHtml(activeCat)} — Brands &amp; Prices</h2>
+                  <span class="subtle">${catProducts.length} brand${catProducts.length === 1 ? "" : "s"} listed under ${escapeHtml(activeCat)}</span>
+                </div>
+                <button class="button secondary small" onclick="focusAddBrand('${escapeHtml(activeCat).replace(/'/g, "\\'")}')">＋ Add another brand to ${escapeHtml(activeCat)}</button>
+              </div>
+
+              <div class="brand-list-grid">
+                ${catProducts.map(p => {
+                  const offerPrice = p.price * (1 - (p.offer || 0) / 100);
+                  const minWorkerPrice = offerPrice * (1 - (p.maxDiscount || 0) / 100);
+                  if (editingProductId === p.id) {
+                    return `
+                      <form class="brand-card" onsubmit="saveProductEdit(event, '${escapeHtml(p.id)}')">
+                        <div class="field"><label>Brand / Name</label><input name="name" required value="${escapeHtml(p.name)}"></div>
+                        <div class="form-grid">
+                          <div class="field"><label>Price (₹)</label><input name="price" type="number" step="0.01" min="0.01" required value="${p.price}"></div>
+                          <div class="field"><label>Offer %</label><input name="offer" type="number" min="0" max="100" required value="${p.offer || 0}"></div>
+                        </div>
+                        <div class="field"><label>Max Worker Discount %</label><input name="maxDiscount" type="number" min="0" max="100" required value="${p.maxDiscount || 0}"></div>
+                        <div class="brand-actions">
+                          <button type="submit" class="button small">Save</button>
+                          <button type="button" class="button ghost small" onclick="cancelEditProduct()">Cancel</button>
+                        </div>
+                      </form>
+                    `;
+                  }
+                  return `
+                    <article class="brand-card">
+                      <div>
+                        <h4>${escapeHtml(p.name)}</h4>
+                        <div class="price-row">
+                          <span class="price">${money(offerPrice)}</span>
+                          ${p.offer ? `<span class="old-price">${money(p.price)}</span>` : ""}
+                        </div>
+                        <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px;">
+                          ${p.offer ? `<span class="offer">${p.offer}% shop offer active</span>` : `<span class="subtle" style="font-size:12px;">No active offer</span>`}
+                          <span class="subtle" style="font-size:12px;">Worker max discount: <strong>${p.maxDiscount}%</strong> (Min: ${money(minWorkerPrice)})</span>
+                        </div>
+                      </div>
+                      <div class="brand-actions">
+                        <button type="button" class="button secondary small" onclick="startEditProduct('${escapeHtml(p.id)}')">Edit</button>
+                        <button type="button" class="button danger small" onclick="deleteProduct('${escapeHtml(p.id)}')">Remove</button>
+                      </div>
+                    </article>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function focusAddBrand(category) {
+      const catInput = document.getElementById("product-category");
+      const nameInput = document.getElementById("product-name");
+      if (catInput) catInput.value = category;
+      if (nameInput) {
+        nameInput.focus();
+        nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function startEditProduct(productId) {
+      editingProductId = productId;
+      renderOwner();
+    }
+
+    function cancelEditProduct() {
+      editingProductId = "";
+      renderOwner();
+    }
+
+    function saveProductEdit(event, productId) {
+      event.preventDefault();
+      const shop = currentOwnedShop();
+      const product = shop && shop.products.find(p => p.id === productId);
+      if (!product) return;
+      const form = event.currentTarget;
+      const name = form.elements.name.value.trim();
+      const price = Number(form.elements.price.value);
+      const offer = Number(form.elements.offer.value);
+      const maxDiscount = Number(form.elements.maxDiscount.value);
+      if (!name || price <= 0 || offer < 0 || offer > 100 || maxDiscount < 0 || maxDiscount > 100) {
+        return toast("Enter valid price and discount percentages (0-100).");
+      }
+      api(`/api/owner/products/${encodeURIComponent(productId)}`, {
+        method: "PUT",
+        body: { name, price, offer, maxDiscount }
+      }).then(() => {
+        editingProductId = "";
+        renderOwner();
+        toast("Product updated.");
+      }).catch(error => toast(error.message));
+    }
+
+    async function deleteProduct(productId) {
+      try {
+        await api(`/api/owner/products/${encodeURIComponent(productId)}`, { method: "DELETE" });
+        renderOwner();
+        toast("Product removed from shop.");
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    async function addProduct(event) {
+      event.preventDefault();
+      const shop = currentOwnedShop();
+      if (!shop) return toast("Shop session not found.");
+      const category = document.getElementById("product-category").value.trim();
+      const name = document.getElementById("product-name").value.trim();
+      const price = Number(document.getElementById("product-price").value);
+      const offer = Number(document.getElementById("product-offer").value);
+      const maxDiscount = Number(document.getElementById("product-max-discount").value);
+
+      if (!category || !name || !Number.isFinite(price) || price <= 0 || offer < 0 || offer > 100 || maxDiscount < 0 || maxDiscount > 100) {
+        return toast("Please check main item, brand name, price, and discount limits (0–100%).");
+      }
+      try {
+        await api("/api/owner/products", { method: "POST", body: { category, name, price, offer, maxDiscount } });
+        selectedOwnerCategory = category;
+        renderOwner();
+        toast(`Added "${name}" under ${category}.`);
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    function suggestWorkerId() {
+      const shop = currentOwnedShop();
+      const prefix = shop ? shop.id.replace(/[^A-Z0-9]/g, "").slice(0, 5) : "WK";
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      document.getElementById("custom-worker-id").value = `WK-${prefix}${rand}`;
+    }
+
+    function renderOwnerWorkersTab(workers) {
+      return `
+        <div class="dashboard-grid">
+          <div class="panel">
+            <h2>Add New Worker</h2>
+            <form onsubmit="addWorker(event)">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="worker-name">Worker Full Name</label>
+                  <input id="worker-name" required placeholder="e.g. Suresh Kumar">
+                </div>
+                <div class="field">
+                  <label for="worker-phone">Worker Phone</label>
+                  <input id="worker-phone" type="tel" required placeholder="e.g. 98765 43210">
+                </div>
+              </div>
+              <div class="field">
+                <label for="worker-role">Role / Counter</label>
+                <input id="worker-role" placeholder="e.g. Sales Counter, Cashier, Delivery">
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="custom-worker-id">Unique Worker ID</label>
+                  <div class="input-with-btn">
+                    <input id="custom-worker-id" required value="${escapeHtml(makeId("WK"))}">
+                    <button type="button" class="button secondary small" onclick="suggestWorkerId()">New ID</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="new-worker-password">Worker Password</label>
+                  <input id="new-worker-password" required minlength="8" placeholder="At least 8 characters">
+                </div>
+              </div>
+              <button class="button" type="submit">＋ Create Worker Account</button>
+            </form>
+            <p class="note">Create a unique ID and temporary password. Copy the password before submitting; it is shown once and is not stored in readable form.</p>
+          </div>
+
+          <div class="panel">
+            <h2>Your Workers (${workers.length})</h2>
+            ${oneTimeWorkerCredential ? `<div class="demo-note"><strong>Share this new worker login now. The password will disappear when you leave this page.</strong><div class="credential">ID: ${escapeHtml(oneTimeWorkerCredential.workerId)} · Temporary password: ${escapeHtml(oneTimeWorkerCredential.password)}</div></div>` : ""}
+            ${!workers.length ? `<p class="subtle">No workers added yet. Create a worker login on the left.</p>` : workers.map(w => `
+              <div class="worker-row">
+                <div>
+                  <strong>${escapeHtml(w.name)}</strong>
+                  <span class="subtle">${w.role ? " · " + escapeHtml(w.role) : ""}${w.phone ? " · 📞 " + escapeHtml(w.phone) : ""}</span>
+                  <div class="credential">Worker ID: ${escapeHtml(w.workerId)} · Password is securely stored</div>
+                </div>
+                <button type="button" class="button danger small" onclick="removeWorker('${escapeHtml(w.workerId)}')">Remove</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    async function addWorker(event) {
+      event.preventDefault();
+      const shop = currentOwnedShop();
+      if (!shop) return;
+      const name = document.getElementById("worker-name").value.trim();
+      const phone = document.getElementById("worker-phone").value.trim();
+      const role = document.getElementById("worker-role").value.trim() || "Staff";
+      const workerId = document.getElementById("custom-worker-id").value.trim().toUpperCase().replace(/\s+/g, "-");
+      const password = document.getElementById("new-worker-password").value;
+
+      if (!workerId || workerId.length < 3) return toast("Worker ID must be at least 3 characters.");
+      try {
+        await api("/api/owner/workers", { method: "POST", body: { name, phone, role, workerId, password } });
+        oneTimeWorkerCredential = { workerId, name, password };
+        renderOwner();
+        toast(`Worker created! Share ID ${workerId} and the one-time password.`);
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    async function removeWorker(workerId) {
+      try {
+        await api(`/api/owner/workers/${encodeURIComponent(workerId)}`, { method: "DELETE" });
+        renderOwner();
+        toast("Worker account removed.");
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    function renderOwnerSalesTab(sales) {
+      return `
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Worker Sales Log</h2>
+            <span class="subtle">${sales.length} transaction${sales.length === 1 ? "" : "s"} recorded</span>
+          </div>
+          ${!sales.length ? `<div class="empty">No sales recorded by your workers yet.</div>` : `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Worker</th><th>Item / Brand</th><th>Qty</th><th>Unit Final Price</th><th>Worker Discount</th><th>Total</th><th>Time</th></tr>
+                </thead>
+                <tbody>
+                  ${sales.slice().reverse().map(s => `
+                    <tr>
+                      <td><strong>${escapeHtml(s.workerName || s.workerId)}</strong><br><span class="subtle">${escapeHtml(s.workerId)}</span></td>
+                      <td>${escapeHtml(s.productName)}</td>
+                      <td>${s.quantity}</td>
+                      <td>${money(s.finalPrice)}</td>
+                      <td>${s.discount}%</td>
+                      <td><strong>${money(s.finalPrice * s.quantity)}</strong></td>
+                      <td class="subtle">${new Date(s.createdAt).toLocaleString()}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderOwnerSettingsTab(shop) {
+      return `
+        <div class="panel">
+          <h2>Edit Shop Details &amp; Google Maps Location</h2>
+          <form onsubmit="updateShopSettings(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label>Shop ID (Unique Identifier)</label>
+                <input value="${escapeHtml(shop.id)}" disabled>
+              </div>
+              <div class="field">
+                <label for="edit-login-code">Shop Login Code</label>
+                <input id="edit-login-code" minlength="4" placeholder="Leave blank to keep current code">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="edit-shop-name">Shop Name</label>
+                <input id="edit-shop-name" required value="${escapeHtml(shop.name)}">
+              </div>
+              <div class="field">
+                <label for="edit-shop-category">Shop Type</label>
+                <select id="edit-shop-category" required>
+                  ${SHOP_TYPES.map(t => `<option value="${escapeHtml(t)}" ${shop.category === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="edit-shop-phone">Shop Phone</label>
+                <input id="edit-shop-phone" type="tel" value="${escapeHtml(shop.phone || "")}">
+              </div>
+              <div class="field">
+                <label for="edit-shop-address">Shop Address</label>
+                <input id="edit-shop-address" required value="${escapeHtml(shop.address)}">
+              </div>
+            </div>
+            <div class="field">
+              <label for="edit-shop-map">Google Maps Location URL</label>
+              <input id="edit-shop-map" type="url" value="${escapeHtml(shop.mapUrl || "")}" placeholder="https://maps.google.com/?q=...">
+            </div>
+            <button class="button" type="submit">Save Shop Details</button>
+          </form>
+        </div>
+      `;
+    }
+
+    async function updateShopSettings(event) {
+      event.preventDefault();
+      const shop = currentOwnedShop();
+      if (!shop) return;
+      const mapRaw = document.getElementById("edit-shop-map").value.trim();
+      const mapUrl = mapRaw ? safeUrl(mapRaw) : "";
+      if (mapRaw && !mapUrl) {
+        return toast("Google Maps URL must start with http:// or https://");
+      }
+      try {
+        await api("/api/owner/shop", {
+          method: "PUT",
+          body: {
+            loginCode: document.getElementById("edit-login-code").value.trim(),
+            name: document.getElementById("edit-shop-name").value.trim(),
+            category: document.getElementById("edit-shop-category").value,
+            phone: document.getElementById("edit-shop-phone").value.trim(),
+            address: document.getElementById("edit-shop-address").value.trim(),
+            mapUrl
+          }
+        });
+        renderOwner();
+        toast("Shop details updated.");
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    /* ---------------- WORKER DASHBOARD ---------------- */
+    function setWorkerCategory(cat) {
+      selectedCategory = cat;
+      renderWorker();
+    }
+
+    function setWorkerSearch(value) {
+      searchText = value;
+      const input = document.querySelector(".search input");
+      const cursor = input ? input.selectionStart : value.length;
+      renderWorker();
+      const next = document.querySelector(".search input");
+      if (next) {
+        next.focus();
+        next.setSelectionRange(cursor, cursor);
+      }
+    }
+
+    async function renderWorker() {
+      updateHeader();
+      const session = getCurrent();
+      if (!session || session.role !== "worker") return goHome();
+      let dashboard;
+      try {
+        dashboard = await api("/api/worker/dashboard");
+      } catch (error) {
+        if (error.message.includes("session") || error.message.includes("sign in")) {
+          sessionStorage.removeItem("nearby-session-v3");
+          return goHome();
+        }
+        toast(error.message);
+        return;
+      }
+      const shop = dashboard.shop;
+      state.currentShop = shop;
+      state.sales = dashboard.sales;
+
+      const products = shop.products || [];
+      const categories = ["All", ...new Set(products.map(p => p.category.trim()))].sort((a, b) => a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b));
+      if (!categories.includes(selectedCategory)) selectedCategory = "All";
+
+      const query = searchText.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const catOk = selectedCategory === "All" || p.category.trim() === selectedCategory;
+        const qOk = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+        return catOk && qOk;
+      });
+
+      const sales = state.sales;
+
+      document.getElementById("app").innerHTML = `
+        <section class="page">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Worker Portal · ${escapeHtml(shop.name)} (${escapeHtml(shop.id)})</div>
+              <h1>Hello, ${escapeHtml(session.workerName)}</h1>
+              <p>Role: ${escapeHtml(session.workerRole || "Staff")} · Check selling prices, active shop offers, and your maximum allowed discount per item.</p>
+            </div>
+            <span class="badge">Worker ID: ${escapeHtml(session.workerId)}</span>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><strong>${products.length}</strong><span>Shop Products</span></div>
+            <div class="stat"><strong>${sales.length}</strong><span>Your Recorded Sales</span></div>
+            <div class="stat"><strong>${shopIcon(shop.category)}</strong><span>${escapeHtml(shop.category)}</span></div>
+            <div class="stat"><strong>${categories.length - 1}</strong><span>Item Categories</span></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search">
+              <span class="search-icon">⌕</span>
+              <input type="search" value="${escapeHtml(searchText)}" placeholder="Search product or brand (e.g. rice, basmati)..." oninput="setWorkerSearch(this.value)">
+            </div>
+          </div>
+
+          <div class="category-row">
+            ${categories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setWorkerCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">${cat === "All" ? "All Items" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
+          </div>
+
+          <div class="section-title">
+            <h2>Products, Offers &amp; Allowed Worker Discounts</h2>
+            <span>Showing ${filtered.length} of ${products.length} products</span>
+          </div>
+
+          <div class="product-grid">
+            ${filtered.length ? filtered.map(p => renderWorkerProduct(p)).join("") : `<div class="empty">No matching products found.</div>`}
+          </div>
+
+          <div class="panel" style="margin-top:26px;">
+            <h2>Your Recent Recorded Sales</h2>
+            ${!sales.length ? `<p class="subtle">No sales recorded yet.</p>` : `
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Product / Brand</th><th>Qty</th><th>Unit Final Price</th><th>Extra Discount Given</th><th>Total</th></tr></thead>
+                  <tbody>
+                    ${sales.slice().reverse().slice(0, 12).map(s => `
+                      <tr>
+                        <td><strong>${escapeHtml(s.productName)}</strong></td>
+                        <td>${s.quantity}</td>
+                        <td>${money(s.finalPrice)}</td>
+                        <td>${s.discount}%</td>
+                        <td><strong>${money(s.finalPrice * s.quantity)}</strong></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWorkerProduct(product) {
+      const offerPrice = product.price * (1 - (product.offer || 0) / 100);
+      const minAllowed = offerPrice * (1 - (product.maxDiscount || 0) / 100);
+      return `
+        <article class="product-card">
+          <div>
+            <div class="product-icon">${itemIcon(product.category)}</div>
+            <div class="category">${escapeHtml(product.category)}</div>
+            <h3>${escapeHtml(product.name)}</h3>
+            <div class="price-row">
+              <span class="price">${money(offerPrice)}</span>
+              ${product.offer ? `<span class="old-price">${money(product.price)}</span>` : ""}
+            </div>
+            ${product.offer ? `<span class="discount-label">Offer: ${product.offer}% OFF</span>` : `<span class="subtle" style="font-size:11px;">Regular selling price</span>`}
+            <div class="worker-limit-box">
+              Max discount you can give: <strong>${product.maxDiscount}%</strong><br>
+              Lowest allowed price: <strong>${money(minAllowed)}</strong>
+            </div>
+          </div>
+
+          <form class="worker-sale" onsubmit="recordSale(event, '${escapeHtml(product.id)}')">
+            <div class="field">
+              <label>Discount % (0–${product.maxDiscount})</label>
+              <input name="discount" type="number" value="0" min="0" max="${product.maxDiscount}" step="1" oninput="updateLiveSaleCalc(this, ${offerPrice})">
+            </div>
+            <div class="field">
+              <label>Qty</label>
+              <input name="quantity" type="number" value="1" min="1" step="1" oninput="updateLiveSaleCalc(this, ${offerPrice})">
+            </div>
+            <div class="live-calc">Total: <strong>${money(offerPrice)}</strong></div>
+            <button class="button small" style="width:100%;" type="submit">Record Sale</button>
+          </form>
+        </article>
+      `;
+    }
+
+    function updateLiveSaleCalc(input, offerPrice) {
+      const form = input.closest("form");
+      if (!form) return;
+      const discount = Math.max(0, Number(form.elements.discount.value || 0));
+      const qty = Math.max(1, Number(form.elements.quantity.value || 1));
+      const unit = offerPrice * (1 - discount / 100);
+      const calcEl = form.querySelector(".live-calc");
+      if (calcEl) calcEl.innerHTML = `Unit: ${money(unit)} · Total: <strong>${money(unit * qty)}</strong>`;
+    }
+
+    async function recordSale(event, productId) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const shop = currentOwnedShop();
+      const session = getCurrent();
+      const product = shop && shop.products.find(item => item.id === productId);
+      if (!product || !session || session.role !== "worker") return toast("Session or product not found.");
+
+      const discount = Number(form.elements.discount.value);
+      const quantity = Number(form.elements.quantity.value);
+      if (!Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(discount) || discount < 0 || discount > product.maxDiscount) {
+        return toast(`Discount must be between 0% and ${product.maxDiscount}% (owner limit).`);
+      }
+      const priceAfterOffer = product.price * (1 - (product.offer || 0) / 100);
+      const finalPrice = Math.round(priceAfterOffer * (1 - discount / 100) * 100) / 100;
+
+      try {
+        await api("/api/worker/sales", { method: "POST", body: { productId, quantity, discount } });
+        renderWorker();
+        toast(`Sale recorded: ${quantity} × ${product.name} at ${money(finalPrice)} each.`);
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    /* ---------------- CUSTOMER MARKETPLACE ---------------- */
+    function setSearch(value) {
+      searchText = value;
+      const input = document.querySelector(".search input");
+      const cursor = input ? input.selectionStart : value.length;
+      renderMarketplace();
+      const next = document.querySelector(".search input");
+      if (next) {
+        next.focus();
+        next.setSelectionRange(cursor, cursor);
+      }
+    }
+
+    function setCategory(category) {
+      selectedCategory = category;
+      if (currentShopId) renderShopDetail();
+      else renderMarketplace();
+    }
+
+    function setShopFilter(value) {
+      shopTypeFilter = value;
+      renderMarketplace();
+    }
+
+    async function renderMarketplace() {
+      updateHeader();
+      const session = getCurrent();
+      if (!session || session.role !== "customer") return goHome();
+      try {
+        const result = await api("/api/shops");
+        state.shops = result.shops;
+      } catch (error) {
+        document.getElementById("app").innerHTML = `<section class="page"><div class="empty">${escapeHtml(error.message)}</div></section>`;
+        return;
+      }
+
+      const allCategories = ["All", ...new Set(state.shops.flatMap(shop => (shop.products || []).map(p => p.category.trim())))].sort((a, b) => a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b));
+      const allShopTypes = ["All", ...new Set(state.shops.map(shop => shop.category))];
+      const normalized = searchText.trim().toLowerCase();
+
+      const shops = state.shops.filter(shop => {
+        const catMatch = selectedCategory === "All" || (shop.products || []).some(p => p.category.trim() === selectedCategory);
+        const typeMatch = shopTypeFilter === "All" || shop.category === shopTypeFilter;
+        const queryMatch = !normalized ||
+          shop.name.toLowerCase().includes(normalized) ||
+          shop.category.toLowerCase().includes(normalized) ||
+          shop.address.toLowerCase().includes(normalized) ||
+          (shop.products || []).some(p => p.name.toLowerCase().includes(normalized) || p.category.toLowerCase().includes(normalized));
+        return catMatch && typeMatch && queryMatch;
+      });
+
+      document.getElementById("app").innerHTML = `
+        <section class="page">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Customer Marketplace</div>
+              <h1>Find shops &amp; products nearby.</h1>
+              <p>Search any item you want to buy — see matching Kirana shops, Groceries, Hardware stores, Hotels &amp; more with live prices.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search">
+              <span class="search-icon">⌕</span>
+              <input type="search" value="${escapeHtml(searchText)}" placeholder="Search product to purchase (e.g. rice, oil, drill, dosa)..." oninput="setSearch(this.value)" aria-label="Search products and shops">
+            </div>
+            <select class="filter-select" onchange="setShopFilter(this.value)" aria-label="Filter by shop type">
+              ${allShopTypes.map(type => `<option value="${escapeHtml(type)}" ${shopTypeFilter === type ? "selected" : ""}>${type === "All" ? "All Shop Types" : escapeHtml(type)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="category-row">
+            ${allShopTypes.map(type => `<button class="chip ${shopTypeFilter === type ? "active" : ""}" onclick="setShopFilter('${escapeHtml(type).replace(/'/g, "\\'")}')">${type === "All" ? "🏬 All Shops" : shopIcon(type) + " " + escapeHtml(type)}</button>`).join("")}
+          </div>
+
+          <div class="category-row" style="margin-top:-10px;">
+            ${allCategories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">${cat === "All" ? "All Items" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
+          </div>
+
+          <div class="section-title">
+            <h2>${normalized ? `Shops selling "${escapeHtml(searchText.trim())}"` : "Available Local Shops"}</h2>
+            <span>${shops.length} shop${shops.length === 1 ? "" : "s"} found</span>
+          </div>
+
+          <div class="shop-grid">
+            ${shops.length ? shops.map(shop => renderShopCard(shop, normalized)).join("") : `<div class="empty">No shops or products matched your search. Try searching "rice", "oil", "drill", or choose "All Shop Types".</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderShopCard(shop, normalized) {
+      const products = shop.products || [];
+      const matching = products.filter(p => {
+        const catOk = selectedCategory === "All" || p.category.trim() === selectedCategory;
+        const qOk = !normalized || p.name.toLowerCase().includes(normalized) || p.category.toLowerCase().includes(normalized);
+        return catOk && qOk;
+      });
+      const previewItems = (matching.length ? matching : products).slice(0, 3);
+      const mapHref = safeUrl(shop.mapUrl);
+
+      return `
+        <article class="shop-card">
+          <div>
+            <div class="shop-top">
+              <div class="shop-avatar">${shopIcon(shop.category)}</div>
+              <div>
+                <h3>${escapeHtml(shop.name)}</h3>
+                <span class="shop-category">${escapeHtml(shop.category)}</span>
+              </div>
+            </div>
+            <div class="shop-meta">
+              📍 ${escapeHtml(shop.address)}${shop.phone ? "<br>📞 " + escapeHtml(shop.phone) : ""}
+            </div>
+            ${previewItems.length ? `
+              <div class="match-preview">
+                <div style="font-size:11px; font-weight:700; color:var(--green-dark); margin-bottom:4px;">
+                  ${normalized || selectedCategory !== "All" ? "Matching items & prices:" : "Sample items available:"}
+                </div>
+                ${previewItems.map(p => {
+                  const finalP = p.price * (1 - (p.offer || 0) / 100);
+                  return `<div class="match-line"><span>${escapeHtml(p.name)}</span><strong>${money(finalP)}</strong></div>`;
+                }).join("")}
+              </div>
+            ` : `<p class="subtle" style="font-size:12px;">No products listed yet.</p>`}
+          </div>
+          <div class="shop-foot">
+            <span class="count">${products.length} product${products.length === 1 ? "" : "s"} total</span>
+            <div style="display:flex; gap:6px;">
+              ${mapHref ? `<a class="button ghost small" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Map ↗</a>` : ""}
+              <button class="button small" onclick="openShop('${escapeHtml(shop.id)}')">View Shop →</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openShop(shopId) {
+      currentShopId = shopId;
+      selectedCategory = "All";
+      searchText = "";
+      renderShopDetail();
+    }
+
+    function setShopSearch(value) {
+      searchText = value;
+      const input = document.querySelector(".search input");
+      const cursor = input ? input.selectionStart : value.length;
+      renderShopDetail();
+      const next = document.querySelector(".search input");
+      if (next) {
+        next.focus();
+        next.setSelectionRange(cursor, cursor);
+      }
+    }
+
+    function renderShopDetail() {
+      updateHeader();
+      const shop = state.shops.find(item => item.id === currentShopId);
+      if (!shop) {
+        currentShopId = "";
+        return renderMarketplace();
+      }
+      const products = shop.products || [];
+      const categories = ["All", ...new Set(products.map(p => p.category.trim()))].sort((a, b) => a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b));
+      const query = searchText.trim().toLowerCase();
+      const filtered = products.filter(p =>
+        (!query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)) &&
+        (selectedCategory === "All" || p.category.trim() === selectedCategory)
+      );
+      const mapHref = safeUrl(shop.mapUrl);
+
+      document.getElementById("app").innerHTML = `
+        <section class="page">
+          <button class="back" onclick="currentShopId=''; renderMarketplace();">← Back to all shops</button>
+          <div class="detail-top">
+            <div class="shop-avatar">${shopIcon(shop.category)}</div>
+            <div style="flex:1; min-width:220px;">
+              <div class="shop-category">${escapeHtml(shop.category)} · ID: ${escapeHtml(shop.id)}</div>
+              <h2>${escapeHtml(shop.name)}</h2>
+              <p class="subtle" style="margin:4px 0 0;">📍 ${escapeHtml(shop.address)}${shop.phone ? " · 📞 " + escapeHtml(shop.phone) : ""}</p>
+            </div>
+            ${mapHref ? `<a class="button secondary small" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a>` : ""}
+          </div>
+
+          <div class="toolbar">
+            <div class="search">
+              <span class="search-icon">⌕</span>
+              <input type="search" value="${escapeHtml(searchText)}" placeholder="Search products in ${escapeHtml(shop.name)}..." oninput="setShopSearch(this.value)">
+            </div>
+          </div>
+
+          <div class="category-row">
+            ${categories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">${cat === "All" ? "All Products" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
+          </div>
+
+          <div class="section-title">
+            <h2>${selectedCategory === "All" ? "All Available Products & Prices" : escapeHtml(selectedCategory) + " — Brands & Prices"}</h2>
+            <span>${filtered.length} product${filtered.length === 1 ? "" : "s"} available</span>
+          </div>
+
+          <div class="product-grid">
+            ${filtered.length ? filtered.map(renderProductCard).join("") : `<div class="empty">No products match this filter in ${escapeHtml(shop.name)}.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderProductCard(product) {
+      const discountedPrice = product.price * (1 - (product.offer || 0) / 100);
+      return `
+        <article class="product-card">
+          <div>
+            <div class="product-icon">${itemIcon(product.category)}</div>
+            <div class="category">${escapeHtml(product.category)}</div>
+            <h3>${escapeHtml(product.name)}</h3>
+          </div>
+          <div>
+            <div class="price-row">
+              <span class="price">${money(discountedPrice)}</span>
+              ${product.offer ? `<span class="old-price">${money(product.price)}</span>` : ""}
+            </div>
+            ${product.offer ? `<span class="discount-label">${product.offer}% Shop Offer</span>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    updateHeader();
+    renderWelcome();
+  </script>
+</body>
+</html>
