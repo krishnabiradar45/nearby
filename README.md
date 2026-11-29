@@ -4,7 +4,7 @@ Nearby is a multi-shop marketplace prototype with an Express API, SQLite persist
 
 ## Run locally
 
-1. Install Node.js 20 or newer.
+1. Install Node.js 20 or 22. The deployment uses Node.js 22 for native SQLite compatibility.
 2. A local `.env` is included for development. Before hosting, set `JWT_SECRET` to a random secret with at least 32 characters and configure production settings.
 3. Install packages and start the app:
 
