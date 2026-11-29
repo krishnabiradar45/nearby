@@ -35,7 +35,7 @@ Use the platform's persistent disk for the directory containing `DB_PATH`; ephem
 
 ### Deploy to Railway
 
-The included `railway.json` configures the Node.js build, start command, and `/api/health` check. In Railway, create a service from this repository and attach a persistent volume mounted at `/app/data`. Set these service variables:
+The included `Dockerfile` configures the Node.js runtime and start command. The service uses Node.js 22 for native SQLite compatibility. In Railway, attach a persistent volume mounted at `/app/data` and set these service variables:
 
 - `NODE_ENV=production`
 - `JWT_SECRET` to a new random secret of at least 32 characters
