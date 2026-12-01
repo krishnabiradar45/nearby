@@ -7,23 +7,31 @@
   <title>Nearby — Local Shops, Workers &amp; Customers</title>
   <style>
     :root {
-      --ink: #1d2b24;
-      --muted: #66736b;
-      --green: #237a52;
-      --green-dark: #185c3c;
-      --mint: #e8f4eb;
-      --paper: #f5f7f2;
+      --ink: #20243a;
+      --muted: #73788f;
+      --green: #6d5dfc;
+      --green-dark: #4d3ed1;
+      --mint: #eeeafd;
+      --paper: #f8f7fc;
       --white: #ffffff;
-      --line: #e4e9e2;
-      --orange: #d97c2b;
-      --orange-bg: #fff3e4;
+      --line: #e8e5f2;
+      --orange: #ed7d45;
+      --orange-bg: #fff0e8;
       --danger: #b9382c;
       --danger-bg: #fdeceb;
-      --shadow: 0 16px 42px rgba(27, 47, 35, .08);
+      --shadow: 0 18px 45px rgba(74, 63, 153, .12);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; color: var(--ink); background: var(--paper); min-height: 100vh; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255, 195, 105, .16), transparent 22rem),
+        radial-gradient(circle at 92% 18%, rgba(111, 93, 252, .11), transparent 24rem),
+        linear-gradient(135deg, #fbfafc 0%, #f7f7fd 55%, #fdf9f5 100%);
+      min-height: 100vh;
+    }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     a { color: inherit; text-decoration: none; }
@@ -34,7 +42,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 max(5vw, 22px);
-      background: rgba(255, 255, 255, .94);
+      background: rgba(255, 255, 255, .88);
       border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
@@ -60,7 +68,8 @@
       display: grid;
       place-items: center;
       color: white;
-      background: var(--green);
+      background: linear-gradient(135deg, #ff9c66, #7b67ff);
+      box-shadow: 0 8px 18px rgba(109, 93, 252, .28);
       font-size: 18px;
     }
     .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -69,18 +78,19 @@
     .button {
       border: 0;
       padding: 11px 17px;
-      border-radius: 11px;
-      background: var(--green);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7b67ff, #5646de);
       color: white;
       font-weight: 700;
       font-size: 14px;
       transition: .18s ease;
+      box-shadow: 0 8px 20px rgba(109, 93, 252, .18);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
-    .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button:hover { background: linear-gradient(135deg, #6855ec, #4838c7); transform: translateY(-2px); box-shadow: 0 12px 24px rgba(109, 93, 252, .24); }
     .button.secondary { color: var(--green-dark); background: var(--mint); }
     .button.secondary:hover { background: #d6ecdc; }
     .button.ghost { background: white; color: var(--ink); border: 1px solid var(--line); }
@@ -98,6 +108,12 @@
     .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: 1.6px; font-weight: 800; font-size: 11px; }
     h1 { font-size: clamp(38px, 5.2vw, 62px); line-height: 1.05; letter-spacing: -2.4px; margin: 14px 0 16px; max-width: 640px; }
     h1 em { color: var(--green); font-style: normal; }
+    h1 em {
+      background: linear-gradient(135deg, #ff8b5e, #7461ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
     .hero-copy { color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 540px; margin: 0 0 20px; }
     .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .hero-pill {
@@ -112,16 +128,20 @@
     .hero-art {
       min-height: 285px;
       border-radius: 28px;
-      background: linear-gradient(155deg, #e7f3e5, #d6ebd8);
+      background:
+        radial-gradient(circle at 78% 22%, rgba(255, 255, 255, .9) 0 8px, transparent 9px),
+        linear-gradient(145deg, #fff1df 0%, #f1edff 52%, #dcd8ff 100%);
       position: relative;
       overflow: hidden;
       display: grid;
       place-items: center;
-      border: 1px solid #d7e7d8;
+      border: 1px solid #ebe5ff;
+      box-shadow: 0 24px 55px rgba(98, 82, 174, .16);
+      isolation: isolate;
     }
-    .sun { width: 160px; height: 160px; background: #f2bf75; border-radius: 50%; position: absolute; top: 28px; right: 54px; opacity: .85; }
-    .hill { position: absolute; bottom: -90px; border-radius: 50% 50% 0 0; width: 120%; height: 190px; background: #a7c69e; transform: rotate(-8deg); }
-    .hill.two { bottom: -124px; left: 80px; background: #78a982; transform: rotate(9deg); }
+    .sun { width: 160px; height: 160px; background: linear-gradient(135deg, #ffd66b, #ff9a63); border-radius: 50%; position: absolute; top: 28px; right: 54px; opacity: .9; box-shadow: 0 18px 40px rgba(255, 167, 91, .24); }
+    .hill { position: absolute; bottom: -90px; border-radius: 50% 50% 0 0; width: 120%; height: 190px; background: linear-gradient(135deg, #c9aee8, #91b8e8); transform: rotate(-8deg); }
+    .hill.two { bottom: -124px; left: 80px; background: linear-gradient(135deg, #8b82df, #5d73c8); transform: rotate(9deg); }
     .market-bag { z-index: 1; position: relative; width: 112px; height: 120px; background: #fffaf0; border-radius: 22px 22px 30px 30px; display: grid; place-items: center; font-size: 52px; box-shadow: var(--shadow); transform: rotate(-6deg); }
     .float-tag { position: absolute; z-index: 2; background: white; padding: 10px 14px; border-radius: 13px; box-shadow: var(--shadow); font-size: 12px; font-weight: 700; }
     .float-tag.one { top: 44px; left: 22px; }
@@ -137,14 +157,17 @@
       border-radius: 20px;
       text-align: left;
       min-height: 205px;
-      box-shadow: 0 6px 20px rgba(27, 47, 35, .03);
+      box-shadow: 0 8px 24px rgba(74, 63, 153, .06);
       transition: .2s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .role-card:hover { border-color: #9ec8a9; transform: translateY(-3px); box-shadow: var(--shadow); }
-    .role-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--mint); font-size: 22px; margin-bottom: 14px; }
+    .role-card:hover { border-color: #c2bafd; transform: translateY(-5px); box-shadow: var(--shadow); }
+    .role-card:nth-child(1) .role-icon { background: linear-gradient(135deg, #e9f8ef, #d8efe2); }
+    .role-card:nth-child(2) .role-icon { background: linear-gradient(135deg, #ede9ff, #ddd8ff); }
+    .role-card:nth-child(3) .role-icon { background: linear-gradient(135deg, #fff0df, #ffe0c9); }
+    .role-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--mint); font-size: 22px; margin-bottom: 14px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7); }
     .role-card strong { display: block; font-size: 18px; margin-bottom: 8px; }
     .role-card span { color: var(--muted); font-size: 13px; line-height: 1.55; display: block; }
     .role-cta { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--green); font-weight: 700; font-size: 13px; }
@@ -169,7 +192,9 @@
     }
     .auth-side {
       padding: 36px;
-      background: #e9f3e8;
+      background:
+        radial-gradient(circle at 75% 18%, rgba(255, 177, 116, .32), transparent 9rem),
+        linear-gradient(145deg, #e8f7ef 0%, #ebe7ff 65%, #ddd8ff 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -217,6 +242,11 @@
     /* Dashboard & Owner Item-Brand Column */
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
     .stat { border: 1px solid var(--line); background: white; border-radius: 14px; padding: 16px; }
+    .stat { position: relative; overflow: hidden; box-shadow: 0 8px 22px rgba(74, 63, 153, .05); }
+    .stat::after { content: ""; position: absolute; width: 54px; height: 54px; border-radius: 50%; right: -20px; top: -20px; background: linear-gradient(135deg, rgba(255, 158, 93, .25), rgba(109, 93, 252, .22)); }
+    .stat:nth-child(2)::after { background: rgba(73, 194, 152, .18); }
+    .stat:nth-child(3)::after { background: rgba(109, 93, 252, .16); }
+    .stat:nth-child(4)::after { background: rgba(255, 183, 77, .22); }
     .stat strong { display: block; font-size: 24px; letter-spacing: -.8px; }
     .stat span { color: var(--muted); font-size: 12px; }
 
@@ -303,7 +333,7 @@
     .filter-select { width: auto; min-width: 170px; height: 46px; }
     .category-row { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0 22px; padding-bottom: 4px; }
     .chip { border: 1px solid var(--line); background: white; color: #546159; border-radius: 20px; padding: 8px 14px; white-space: nowrap; font-size: 12px; font-weight: 600; }
-    .chip.active { background: var(--green); color: white; border-color: var(--green); }
+    .chip.active { background: linear-gradient(135deg, #7b67ff, #5646de); color: white; border-color: transparent; box-shadow: 0 7px 16px rgba(109, 93, 252, .16); }
 
     .section-title { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 14px; gap: 10px; flex-wrap: wrap; }
     .section-title h2 { font-size: 19px; margin: 0; }
@@ -313,6 +343,7 @@
     .shop-card {
       background: white;
       border: 1px solid var(--line);
+      border-top: 3px solid #b9adff;
       border-radius: 18px;
       padding: 18px;
       transition: .18s;
@@ -320,7 +351,10 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .shop-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); border-color: #c2dac6; }
+    .shop-card:hover { box-shadow: var(--shadow); transform: translateY(-4px); border-color: #c2bafd; }
+    .shop-card:nth-child(3n+1) { border-top-color: #f6a56f; }
+    .shop-card:nth-child(3n+2) { border-top-color: #65c6a3; }
+    .shop-card:nth-child(3n) { border-top-color: #8e7dff; }
     .shop-top { display: flex; gap: 12px; align-items: center; }
     .shop-avatar { width: 50px; height: 50px; display: grid; place-items: center; font-size: 24px; border-radius: 15px; background: #f0f4ea; flex: 0 0 auto; }
     .shop-card h3 { margin: 0 0 4px; font-size: 16px; }
@@ -422,8 +456,6 @@
 
     let activeRole = "";
     let authMode = "login";
-    let customerOtpSent = false;
-    let customerContact = "";
     let ownerTab = "products";
     let selectedOwnerCategory = "";
     let editingProductId = "";
@@ -458,6 +490,12 @@
       }[ch]));
     }
 
+    function htmlJsString(value) {
+      return escapeHtml(JSON.stringify(String(value))
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029"));
+    }
+
     function safeUrl(url) {
       const trimmed = String(url || "").trim();
       if (!trimmed) return "";
@@ -471,6 +509,12 @@
 
     function money(value) {
       return "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function priceBasis(product) {
+      const quantity = Number(product.priceQuantity == null ? 1 : product.priceQuantity);
+      const unit = product.priceUnit || "unit";
+      return `${quantity.toLocaleString("en-IN")} ${unit}`;
     }
 
     function makeId(prefix) {
@@ -637,7 +681,7 @@
               <div>
                 <div class="role-icon">🛒</div>
                 <strong>Customer Login</strong>
-                <span>Sign in with your Email ID or Phone Number to browse Hotels, Hardware, Groceries &amp; Kirana shops and search items with prices.</span>
+                <span>Sign in with your Email ID to browse Hotels, Hardware, Groceries &amp; Kirana shops and search items with prices.</span>
               </div>
               <div class="role-cta"><span>Explore Shops</span><span>↗</span></div>
             </button>
@@ -649,8 +693,6 @@
     function openAuth(role) {
       activeRole = role;
       authMode = "login";
-      customerOtpSent = false;
-      customerContact = "";
       renderAuth();
     }
 
@@ -680,7 +722,7 @@
       const roleInfo = {
         owner: ["Shop Owner Portal", "Create your account with Gmail and set a unique Shop ID & Login Code for your shop.", "🏪"],
         worker: ["Workers Login", "Sign in with the unique Worker ID and Password created by your shop owner.", "🧑‍💼"],
-        customer: ["Customer Login", "Sign in with your Email ID or Phone Number to search items across local shops.", "🛍️"]
+        customer: ["Customer Login", "Sign in with your Email ID to search items across local shops.", "🛍️"]
       }[activeRole];
 
       let form = "";
@@ -791,12 +833,12 @@
         form = `
           <form onsubmit="submitCustomer(event)">
           <div class="field">
-            <label for="customer-contact">Email ID or Phone Number</label>
-            <input id="customer-contact" required autocomplete="username" value="${escapeHtml(customerContact)}" ${customerOtpSent ? "readonly" : ""} placeholder="you@gmail.com or +919876543210">
+            <label for="customer-email">Email address</label>
+            <input id="customer-email" type="email" required autocomplete="email" placeholder="you@example.com">
           </div>
-          ${customerOtpSent ? `<div class="field"><label for="customer-code">Verification code</label><input id="customer-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div><button class="button form-submit" type="submit">Verify &amp; Sign In</button><button class="button ghost form-submit" type="button" onclick="customerOtpSent=false; renderAuth()">Change contact</button>` : `<button class="button form-submit" type="submit">Continue</button>`}
+          <button class="button form-submit" type="submit">Continue</button>
           <p class="message" id="form-message"></p>
-          <p class="note">Email sign-in is immediate and does not verify ownership; use it for browsing only. Phone sign-in still requires a one-time verification code.</p>
+          <p class="note">Email sign-in is immediate and does not verify ownership; use it for browsing only.</p>
           </form>
         `;
       }
@@ -891,32 +933,15 @@
 
     async function submitCustomer(event) {
       event.preventDefault();
-      customerContact = document.getElementById("customer-contact").value.trim();
+      const email = document.getElementById("customer-email").value.trim();
       try {
-        if (!customerOtpSent) {
-          if (customerContact.includes("@")) {
-            const result = await api("/api/auth/customer/email-login", {
-              method: "POST",
-              body: { email: customerContact }
-            });
-            setCurrent({ role: "customer", contact: result.user.contact, name: result.user.contact, emailVerified: result.user.emailVerified });
-            renderMarketplace();
-            toast("Signed in. Email ownership is not verified.");
-            return;
-          }
-          await api("/api/auth/customer/request-otp", { method: "POST", body: { contact: customerContact } });
-          customerOtpSent = true;
-          renderAuth();
-          toast("Verification code sent. Check your phone.");
-          return;
-        }
-        const result = await api("/api/auth/customer/verify-otp", {
+        const result = await api("/api/auth/customer/email-login", {
           method: "POST",
-          body: { contact: customerContact, code: document.getElementById("customer-code").value.trim() }
+          body: { email }
         });
-        customerOtpSent = false;
-        setCurrent({ role: "customer", contact: result.user.contact, name: result.user.contact });
-        renderMarketplace();
+        setCurrent({ role: "customer", contact: result.user.contact, name: result.user.contact, emailVerified: result.user.emailVerified });
+        renderMarketplace(true);
+        toast("Signed in. Email ownership is not verified.");
       } catch (error) {
         showFormError(error.message);
       }
@@ -1034,6 +1059,16 @@
                 <input id="product-price" type="number" min="0.01" step="0.01" required placeholder="e.g. 118">
               </div>
               <div class="field">
+                <label for="product-price-quantity">Price covers quantity</label>
+                <input id="product-price-quantity" type="number" min="0.001" step="0.001" value="1" required>
+              </div>
+              <div class="field">
+                <label for="product-price-unit">Unit (kg, g, L, piece)</label>
+                <input id="product-price-unit" required maxlength="20" value="unit" placeholder="e.g. kg">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
                 <label for="product-offer">Shop Offer (%)</label>
                 <input id="product-offer" type="number" min="0" max="100" step="1" value="0">
               </div>
@@ -1061,7 +1096,7 @@
                 const minP = Math.min(...prices);
                 const maxP = Math.max(...prices);
                 return `
-                  <button class="item-col-btn ${cat === activeCat ? "active" : ""}" onclick="selectOwnerCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">
+                  <button class="item-col-btn ${cat === activeCat ? "active" : ""}" onclick="selectOwnerCategory(${htmlJsString(cat)})">
                     <div>
                       <strong>${itemIcon(cat)} ${escapeHtml(cat)}</strong>
                       <small>${list.length} brand${list.length === 1 ? "" : "s"} · ${minP === maxP ? money(minP) : money(minP) + " – " + money(maxP)}</small>
@@ -1078,7 +1113,7 @@
                   <h2>${itemIcon(activeCat)} ${escapeHtml(activeCat)} — Brands &amp; Prices</h2>
                   <span class="subtle">${catProducts.length} brand${catProducts.length === 1 ? "" : "s"} listed under ${escapeHtml(activeCat)}</span>
                 </div>
-                <button class="button secondary small" onclick="focusAddBrand('${escapeHtml(activeCat).replace(/'/g, "\\'")}')">＋ Add another brand to ${escapeHtml(activeCat)}</button>
+                <button class="button secondary small" onclick="focusAddBrand(${htmlJsString(activeCat)})">＋ Add another brand to ${escapeHtml(activeCat)}</button>
               </div>
 
               <div class="brand-list-grid">
@@ -1091,6 +1126,8 @@
                         <div class="field"><label>Brand / Name</label><input name="name" required value="${escapeHtml(p.name)}"></div>
                         <div class="form-grid">
                           <div class="field"><label>Price (₹)</label><input name="price" type="number" step="0.01" min="0.01" required value="${p.price}"></div>
+                          <div class="field"><label>Price quantity</label><input name="priceQuantity" type="number" step="0.001" min="0.001" required value="${p.priceQuantity}"></div>
+                          <div class="field"><label>Price unit</label><input name="priceUnit" maxlength="20" required value="${escapeHtml(p.priceUnit)}"></div>
                           <div class="field"><label>Offer %</label><input name="offer" type="number" min="0" max="100" required value="${p.offer || 0}"></div>
                         </div>
                         <div class="field"><label>Max Worker Discount %</label><input name="maxDiscount" type="number" min="0" max="100" required value="${p.maxDiscount || 0}"></div>
@@ -1108,6 +1145,7 @@
                         <div class="price-row">
                           <span class="price">${money(offerPrice)}</span>
                           ${p.offer ? `<span class="old-price">${money(p.price)}</span>` : ""}
+                          <span class="subtle">per ${escapeHtml(priceBasis(p))}</span>
                         </div>
                         <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px;">
                           ${p.offer ? `<span class="offer">${p.offer}% shop offer active</span>` : `<span class="subtle" style="font-size:12px;">No active offer</span>`}
@@ -1115,8 +1153,8 @@
                         </div>
                       </div>
                       <div class="brand-actions">
-                        <button type="button" class="button secondary small" onclick="startEditProduct('${escapeHtml(p.id)}')">Edit</button>
-                        <button type="button" class="button danger small" onclick="deleteProduct('${escapeHtml(p.id)}')">Remove</button>
+                        <button type="button" class="button secondary small" onclick="startEditProduct(${htmlJsString(p.id)})">Edit</button>
+                        <button type="button" class="button danger small" onclick="deleteProduct(${htmlJsString(p.id)})">Remove</button>
                       </div>
                     </article>
                   `;
@@ -1156,14 +1194,16 @@
       const form = event.currentTarget;
       const name = form.elements.name.value.trim();
       const price = Number(form.elements.price.value);
+      const priceQuantity = Number(form.elements.priceQuantity.value);
+      const priceUnit = form.elements.priceUnit.value.trim();
       const offer = Number(form.elements.offer.value);
       const maxDiscount = Number(form.elements.maxDiscount.value);
-      if (!name || price <= 0 || offer < 0 || offer > 100 || maxDiscount < 0 || maxDiscount > 100) {
-        return toast("Enter valid price and discount percentages (0-100).");
+      if (!name || price <= 0 || !Number.isFinite(priceQuantity) || priceQuantity <= 0 || !priceUnit || offer < 0 || offer > 100 || maxDiscount < 0 || maxDiscount > 100) {
+        return toast("Enter a valid product name, price quantity and unit, and discount percentages (0-100).");
       }
       api(`/api/owner/products/${encodeURIComponent(productId)}`, {
         method: "PUT",
-        body: { name, price, offer, maxDiscount }
+        body: { name, price, priceQuantity, priceUnit, offer, maxDiscount }
       }).then(() => {
         editingProductId = "";
         renderOwner();
@@ -1188,14 +1228,16 @@
       const category = document.getElementById("product-category").value.trim();
       const name = document.getElementById("product-name").value.trim();
       const price = Number(document.getElementById("product-price").value);
+      const priceQuantity = Number(document.getElementById("product-price-quantity").value);
+      const priceUnit = document.getElementById("product-price-unit").value.trim();
       const offer = Number(document.getElementById("product-offer").value);
       const maxDiscount = Number(document.getElementById("product-max-discount").value);
 
-      if (!category || !name || !Number.isFinite(price) || price <= 0 || offer < 0 || offer > 100 || maxDiscount < 0 || maxDiscount > 100) {
-        return toast("Please check main item, brand name, price, and discount limits (0–100%).");
+      if (!category || !name || !Number.isFinite(price) || price <= 0 || !Number.isFinite(priceQuantity) || priceQuantity <= 0 || !priceUnit || offer < 0 || offer > 100 || maxDiscount < 0 || maxDiscount > 100) {
+        return toast("Please check the item, price, price quantity and unit, and discount limits (0–100%).");
       }
       try {
-        await api("/api/owner/products", { method: "POST", body: { category, name, price, offer, maxDiscount } });
+        await api("/api/owner/products", { method: "POST", body: { category, name, price, priceQuantity, priceUnit, offer, maxDiscount } });
         selectedOwnerCategory = category;
         renderOwner();
         toast(`Added "${name}" under ${category}.`);
@@ -1259,7 +1301,7 @@
                   <span class="subtle">${w.role ? " · " + escapeHtml(w.role) : ""}${w.phone ? " · 📞 " + escapeHtml(w.phone) : ""}</span>
                   <div class="credential">Worker ID: ${escapeHtml(w.workerId)} · Password is securely stored</div>
                 </div>
-                <button type="button" class="button danger small" onclick="removeWorker('${escapeHtml(w.workerId)}')">Remove</button>
+                <button type="button" class="button danger small" onclick="removeWorker(${htmlJsString(w.workerId)})">Remove</button>
               </div>
             `).join("")}
           </div>
@@ -1309,14 +1351,14 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Worker</th><th>Item / Brand</th><th>Qty</th><th>Unit Final Price</th><th>Worker Discount</th><th>Total</th><th>Time</th></tr>
+                  <tr><th>Worker</th><th>Item / Brand</th><th>Sold quantity</th><th>Final Price / Pack</th><th>Worker Discount</th><th>Total</th><th>Time</th></tr>
                 </thead>
                 <tbody>
                   ${sales.slice().reverse().map(s => `
                     <tr>
                       <td><strong>${escapeHtml(s.workerName || s.workerId)}</strong><br><span class="subtle">${escapeHtml(s.workerId)}</span></td>
                       <td>${escapeHtml(s.productName)}</td>
-                      <td>${s.quantity}</td>
+                      <td>${s.quantity} × ${escapeHtml(priceBasis(s))} pack${s.quantity === 1 ? "" : "s"}</td>
                       <td>${money(s.finalPrice)}</td>
                       <td>${s.discount}%</td>
                       <td><strong>${money(s.finalPrice * s.quantity)}</strong></td>
@@ -1482,7 +1524,7 @@
           </div>
 
           <div class="category-row">
-            ${categories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setWorkerCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">${cat === "All" ? "All Items" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
+            ${categories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setWorkerCategory(${htmlJsString(cat)})">${cat === "All" ? "All Items" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
           </div>
 
           <div class="section-title">
@@ -1499,12 +1541,12 @@
             ${!sales.length ? `<p class="subtle">No sales recorded yet.</p>` : `
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Product / Brand</th><th>Qty</th><th>Unit Final Price</th><th>Extra Discount Given</th><th>Total</th></tr></thead>
+                  <thead><tr><th>Product / Brand</th><th>Sold quantity</th><th>Final Price / Pack</th><th>Extra Discount Given</th><th>Total</th></tr></thead>
                   <tbody>
                     ${sales.slice().reverse().slice(0, 12).map(s => `
                       <tr>
                         <td><strong>${escapeHtml(s.productName)}</strong></td>
-                        <td>${s.quantity}</td>
+                        <td>${s.quantity} × ${escapeHtml(priceBasis(s))} pack${s.quantity === 1 ? "" : "s"}</td>
                         <td>${money(s.finalPrice)}</td>
                         <td>${s.discount}%</td>
                         <td><strong>${money(s.finalPrice * s.quantity)}</strong></td>
@@ -1531,6 +1573,7 @@
             <div class="price-row">
               <span class="price">${money(offerPrice)}</span>
               ${product.offer ? `<span class="old-price">${money(product.price)}</span>` : ""}
+              <span class="subtle">per ${escapeHtml(priceBasis(product))}</span>
             </div>
             ${product.offer ? `<span class="discount-label">Offer: ${product.offer}% OFF</span>` : `<span class="subtle" style="font-size:11px;">Regular selling price</span>`}
             <div class="worker-limit-box">
@@ -1545,10 +1588,10 @@
               <input name="discount" type="number" value="0" min="0" max="${product.maxDiscount}" step="1" oninput="updateLiveSaleCalc(this, ${offerPrice})">
             </div>
             <div class="field">
-              <label>Qty</label>
+              <label>Pack quantity</label>
               <input name="quantity" type="number" value="1" min="1" step="1" oninput="updateLiveSaleCalc(this, ${offerPrice})">
             </div>
-            <div class="live-calc">Total: <strong>${money(offerPrice)}</strong></div>
+            <div class="live-calc">Total for 1 pack: <strong>${money(offerPrice)}</strong></div>
             <button class="button small" style="width:100%;" type="submit">Record Sale</button>
           </form>
         </article>
@@ -1562,7 +1605,7 @@
       const qty = Math.max(1, Number(form.elements.quantity.value || 1));
       const unit = offerPrice * (1 - discount / 100);
       const calcEl = form.querySelector(".live-calc");
-      if (calcEl) calcEl.innerHTML = `Unit: ${money(unit)} · Total: <strong>${money(unit * qty)}</strong>`;
+      if (calcEl) calcEl.innerHTML = `Price per pack: ${money(unit)} · Total for ${qty} pack${qty === 1 ? "" : "s"}: <strong>${money(unit * qty)}</strong>`;
     }
 
     async function recordSale(event, productId) {
@@ -1584,7 +1627,7 @@
       try {
         await api("/api/worker/sales", { method: "POST", body: { productId, quantity, discount } });
         renderWorker();
-        toast(`Sale recorded: ${quantity} × ${product.name} at ${money(finalPrice)} each.`);
+        toast(`Sale recorded: ${quantity} × ${priceBasis(product)} pack${quantity === 1 ? "" : "s"} of ${product.name} at ${money(finalPrice)} each.`);
       } catch (error) {
         toast(error.message);
       }
@@ -1614,16 +1657,18 @@
       renderMarketplace();
     }
 
-    async function renderMarketplace() {
+    async function renderMarketplace(refresh = false) {
       updateHeader();
       const session = getCurrent();
       if (!session || session.role !== "customer") return goHome();
-      try {
-        const result = await api("/api/shops");
-        state.shops = result.shops;
-      } catch (error) {
-        document.getElementById("app").innerHTML = `<section class="page"><div class="empty">${escapeHtml(error.message)}</div></section>`;
-        return;
+      if (refresh) {
+        try {
+          const result = await api("/api/shops");
+          state.shops = result.shops;
+        } catch (error) {
+          document.getElementById("app").innerHTML = `<section class="page"><div class="empty">${escapeHtml(error.message)}</div></section>`;
+          return;
+        }
       }
 
       const allCategories = ["All", ...new Set(state.shops.flatMap(shop => (shop.products || []).map(p => p.category.trim())))].sort((a, b) => a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b));
@@ -1662,16 +1707,19 @@
           </div>
 
           <div class="category-row">
-            ${allShopTypes.map(type => `<button class="chip ${shopTypeFilter === type ? "active" : ""}" onclick="setShopFilter('${escapeHtml(type).replace(/'/g, "\\'")}')">${type === "All" ? "🏬 All Shops" : shopIcon(type) + " " + escapeHtml(type)}</button>`).join("")}
+            ${allShopTypes.map(type => `<button class="chip ${shopTypeFilter === type ? "active" : ""}" onclick="setShopFilter(${htmlJsString(type)})">${type === "All" ? "🏬 All Shops" : shopIcon(type) + " " + escapeHtml(type)}</button>`).join("")}
           </div>
 
           <div class="category-row" style="margin-top:-10px;">
-            ${allCategories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">${cat === "All" ? "All Items" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
+            ${allCategories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setCategory(${htmlJsString(cat)})">${cat === "All" ? "All Items" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
           </div>
 
           <div class="section-title">
             <h2>${normalized ? `Shops selling "${escapeHtml(searchText.trim())}"` : "Available Local Shops"}</h2>
-            <span>${shops.length} shop${shops.length === 1 ? "" : "s"} found</span>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span>${shops.length} shop${shops.length === 1 ? "" : "s"} found</span>
+              <button class="button secondary small" type="button" onclick="renderMarketplace(true)">Refresh shops</button>
+            </div>
           </div>
 
           <div class="shop-grid">
@@ -1711,7 +1759,7 @@
                 </div>
                 ${previewItems.map(p => {
                   const finalP = p.price * (1 - (p.offer || 0) / 100);
-                  return `<div class="match-line"><span>${escapeHtml(p.name)}</span><strong>${money(finalP)}</strong></div>`;
+                  return `<div class="match-line"><span>${escapeHtml(p.name)}</span><strong>${money(finalP)} / ${priceBasis(p)}</strong></div>`;
                 }).join("")}
               </div>
             ` : `<p class="subtle" style="font-size:12px;">No products listed yet.</p>`}
@@ -1720,7 +1768,7 @@
             <span class="count">${products.length} product${products.length === 1 ? "" : "s"} total</span>
             <div style="display:flex; gap:6px;">
               ${mapHref ? `<a class="button ghost small" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">Map ↗</a>` : ""}
-              <button class="button small" onclick="openShop('${escapeHtml(shop.id)}')">View Shop →</button>
+              <button class="button small" onclick="openShop(${htmlJsString(shop.id)})">View Shop →</button>
             </div>
           </div>
         </article>
@@ -1783,7 +1831,7 @@
           </div>
 
           <div class="category-row">
-            ${categories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')">${cat === "All" ? "All Products" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
+            ${categories.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="setCategory(${htmlJsString(cat)})">${cat === "All" ? "All Products" : itemIcon(cat) + " " + escapeHtml(cat)}</button>`).join("")}
           </div>
 
           <div class="section-title">
@@ -1811,6 +1859,7 @@
             <div class="price-row">
               <span class="price">${money(discountedPrice)}</span>
               ${product.offer ? `<span class="old-price">${money(product.price)}</span>` : ""}
+              <span class="subtle">per ${escapeHtml(priceBasis(product))}</span>
             </div>
             ${product.offer ? `<span class="discount-label">${product.offer}% Shop Offer</span>` : ""}
           </div>
